@@ -201,14 +201,15 @@ textarea.tall{min-height:280px}
 #termDialog::backdrop{background:rgba(7,15,23,.58)}
 #termDialog h2{font-size:16px;margin:0}
 #termDialog p{font-size:15px;margin:8px 0 12px}
-#termDialog button{border:1px solid var(--line);border-radius:7px;font-size:13px;min-height:32px;padding:3px 9px;background:transparent;color:var(--ink);cursor:pointer}
+#termDialog button{appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;border:1px solid var(--line);border-radius:7px;font-size:13px;min-height:32px;padding:3px 9px;background:transparent;color:var(--ink);cursor:pointer}
 .concept dt{font-weight:700}
 .concept dd{margin:0 0 10px}
 .number-token{white-space:nowrap;overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums}
 .reader-copy .reading-subhead{margin:1.5em 0 .65em;padding:8px 11px;border-left:3px solid var(--blue);border-radius:0 8px 8px 0;background:var(--blue-soft);font-size:16px;font-weight:600;line-height:1.5}
 .reader-copy .short-answer{margin:.55em 0 1em;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
 .short-answer .answer-label{display:block;color:var(--blue);font-size:12px;font-weight:700;line-height:1.4;margin-bottom:3px}
-#termDialog button:focus-visible{outline-color:var(--mut)}
+#termTitle:focus{outline:none}
+#termDialog button:focus-visible{outline:2px solid var(--mut);outline-offset:2px}
 #termDialog button:hover{background:var(--bg)}
 .reader-copy .english-hint{font-size:12px;color:var(--mut);margin:0 0 8px}
 .english-original .term-button{font-size:1em;background:none;font-weight:inherit}
@@ -224,7 +225,7 @@ textarea.tall{min-height:280px}
 <h1 class="public-heading">지난 브리핑</h1>
 <p class="empty" id="status" role="status">브리핑을 불러오는 중…</p>
 <div id="results"></div>
-<dialog id="termDialog" aria-labelledby="termTitle"><div class="term-panel"><h2 id="termTitle"></h2><p id="termDefinition"></p><form method="dialog"><button autofocus>닫기</button></form></div></dialog>
+<dialog id="termDialog" aria-labelledby="termTitle"><div class="term-panel"><h2 id="termTitle" tabindex="-1" autofocus></h2><p id="termDefinition"></p><form method="dialog"><button>닫기</button></form></div></dialog>
 </main>
 </div>
 <script type="module">
@@ -289,6 +290,7 @@ function appendWords(parent, text) {
       termTitle.textContent = match[0];
       termDefinition.textContent = glossary.get(match[0]);
       termDialog.showModal();
+      termTitle.focus({preventScroll:true});
     });
     start = match.index + match[0].length;
   }
@@ -314,6 +316,7 @@ function writeEnglish(parent, text) {
       termTitle.textContent = match[0];
       termDefinition.textContent = englishTerms[match[0].toLowerCase()];
       termDialog.showModal();
+      termTitle.focus({preventScroll:true});
     });
     offset = match.index + match[0].length;
   }
