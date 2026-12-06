@@ -156,7 +156,7 @@ textarea.tall{min-height:280px}
 }
 </style>
 <div class="wrap">
-<div class="reader-toolbar"><form class="briefing-search" role="search" action="./" method="get"><input id="briefingQuery" type="search" name="q" placeholder="브리핑 제목, 날짜 검색" aria-label="브리핑 제목, 날짜 검색"><button type="submit">검색</button></form><button type="button" class="theme-toggle" id="themeToggle" aria-label="화면 모드">
+<div class="reader-toolbar"><form class="briefing-search" role="search" action="./" method="get"><input id="briefingQuery" type="search" name="q" placeholder="키워드 검색" aria-label="키워드 검색"><button type="submit">검색</button></form><button type="button" class="theme-toggle" id="themeToggle" aria-label="화면 모드">
   <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
   <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg>
 </button></div>
@@ -173,7 +173,9 @@ const results = document.getElementById('results');
 const validDate = date => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date);
 const params = new URLSearchParams(location.search);
 const date = params.get('date');
-const query = (params.get('q') || '').trim().toLowerCase();
+const query = (params.get('q') || '').trim();
+const normalize = text => text.normalize('NFKC').toLowerCase();
+const terms = query ? normalize(query).split(/\s+/) : [];
 document.getElementById('briefingQuery').value = params.get('q') || '';
 const add = (parent, tag, value) => {
   const element = document.createElement(tag);
@@ -212,7 +214,7 @@ try {
     const article = add(results, 'article', '');
     const back = add(article, 'a', '목록으로');
     back.className = 'link back';
-    back.href = './';
+    back.href = query ? './?q=' + encodeURIComponent(query) : './';
     add(article, 'h2', date).className = 'brand';
     const heads = add(article, 'div', '');
     heads.className = 'heads';
@@ -236,14 +238,34 @@ try {
     }
     status.remove();
   } else {
-    const entries = await read('index.json');
+    const entries = (await read('index.json')).filter(item => validDate(item.date)).sort((a,b) => b.date.localeCompare(a.date));
+    let matches = entries;
+    let skipped = 0;
+    if (terms.length) {
+      document.querySelector('.public-heading').textContent = '검색 결과';
+      status.textContent = '브리핑에서 키워드를 찾는 중…';
+      matches = [];
+      for (let start = 0; start < entries.length; start += 8) {
+        const batch = entries.slice(start, start + 8);
+        const responses = await Promise.allSettled(batch.map(item => read(item.date + '.json')));
+        responses.forEach((response, index) => {
+          if (response.status === 'rejected') {
+            skipped += 1;
+            return;
+          }
+          const issue = response.value;
+          const text = normalize([issue.cur, issue.eco, issue.body, issue.con].join(' '));
+          if (terms.every(term => text.includes(term))) matches.push(batch[index]);
+        });
+      }
+    }
     const list = add(results, 'ul', '');
     list.className = 'public-list';
-    for (const issue of entries.filter(item => validDate(item.date) && (!query || [item.date, item.date.replaceAll('-', '.'), item.cur, item.eco].some(value => String(value || '').toLowerCase().includes(query)))).sort((a,b) => b.date.localeCompare(a.date))) {
+    for (const issue of matches) {
       const item = add(list, 'li', '');
       const link = add(item, 'a', '');
       link.className = 'row';
-      link.href = '?date=' + issue.date;
+      link.href = '?date=' + issue.date + (query ? '&q=' + encodeURIComponent(query) : '');
       const [year, month, day] = issue.date.split('-');
       const time = add(link, 'time', '');
       time.dateTime = issue.date;
@@ -253,7 +275,8 @@ try {
       titleRow(titles, '시사', issue.cur, 'cur');
       titleRow(titles, '경제', issue.eco, 'eco');
     }
-    if (list.children.length) status.remove();
+    if (skipped) status.textContent = '일부 브리핑을 불러오지 못했습니다.';
+    else if (list.children.length) status.remove();
     else status.textContent = query ? '검색 결과가 없습니다.' : '공개된 브리핑이 아직 없습니다.';
   }
 } catch {
