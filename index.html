@@ -17,7 +17,11 @@
     const dark = selection === 'dark' || (selection !== 'light' && system.matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     const button = document.getElementById('themeToggle');
-    if (button) button.textContent = dark ? '라이트 모드' : '다크 모드';
+    if (button) {
+      const label = dark ? '라이트 모드로 바꾸기' : '다크 모드로 바꾸기';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
   }
   apply();
   system.addEventListener('change', apply);
@@ -33,7 +37,15 @@
 </script>
 <style>
 :root{color-scheme:light}
-.theme-toggle{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:7px 12px;min-height:44px;font-size:13px;white-space:nowrap;cursor:pointer}
+.theme-toggle{display:grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer}
+.theme-toggle svg{width:20px;height:20px}
+.theme-sun,:root[data-theme=dark] .theme-moon{display:none}
+:root[data-theme=dark] .theme-sun{display:block}
+.reader-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px;margin-bottom:20px}
+.briefing-search{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border:1px solid var(--line);border-radius:12px;min-height:44px;background:var(--paper);min-width:0}
+.briefing-search input{appearance:none;-webkit-appearance:none;width:100%;min-width:0;padding:7px 10px;border:0;background:none;color:var(--ink);font:inherit}
+.briefing-search button{min-height:42px;padding:0 10px;border:0;border-radius:0 12px 12px 0;background:none;color:var(--blue);font:inherit;cursor:pointer}
+
 
 :root{
   --bg:#eef3f6; --paper:#f9fbfc; --ink:#1b2a3a; --mut:#66788a; --line:#d5dee6;
@@ -53,167 +65,45 @@ button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .hide{display:none!important}
 
-/* ---------- 로그인 ---------- */
-.auth{min-height:100vh;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
-.sun{position:absolute;right:-70px;top:12vh;width:260px;height:260px;border-radius:50%;
-  background:radial-gradient(circle at 40% 40%,#fbe3a0,var(--sun));opacity:.9;
-  animation:rise 1.4s cubic-bezier(.2,.7,.2,1) both}
-@keyframes rise{from{transform:translateY(90px);opacity:0}to{transform:none;opacity:.9}}
-@media (prefers-reduced-motion:reduce){.sun{animation:none}}
-.auth h1{position:relative;font:700 44px/1.15 var(--serif);margin:0 0 14px;letter-spacing:-.02em}
-.auth .today{position:relative;font:400 15px var(--sans);color:var(--mut);margin:0 0 6px}
-.auth .lede{position:relative;color:var(--mut);max-width:20em;margin:0 0 34px}
-.auth form,.auth .btns{position:relative;max-width:340px}
-.btn{display:block;width:100%;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:13px 16px;font-weight:500;cursor:pointer;text-align:center}
-.btn.main{background:var(--blue);border-color:var(--blue);color:#fff}
-:root[data-theme=dark] .btn.main{color:#0f1a24}
-.btn+.btn{margin-top:10px}
-.field{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;margin-top:10px}
-.field::placeholder{color:var(--mut)}
-.divider{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:13px;margin:18px 0 8px}
-.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
-.err{color:var(--danger);font-size:14px;min-height:1.5em;margin-top:12px}
 
-/* ---------- 상단 ---------- */
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
-.public-briefing-nav{display:flex;justify-content:flex-end;margin-bottom:12px}
-.public-briefing-nav a{display:inline-flex;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--blue);font-size:14px;text-decoration:none}
-.brand{font:700 20px var(--serif);letter-spacing:-.01em}
-.link{background:none;border:0;color:var(--mut);cursor:pointer;padding:6px 2px;font-size:14px}
-
-/* ---------- 목록 ---------- */
-.tools{margin-bottom:8px}
-.search{appearance:none;-webkit-appearance:none;display:block;width:100%;min-width:0;border:0;border-bottom:1.5px solid var(--line);background:transparent;padding:10px 2px;border-radius:0}
-.search:focus{outline:none;border-color:var(--blue)}
-.row{display:grid;grid-template-columns:64px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);cursor:pointer}
-.row:hover .rt{color:var(--blue)}
-.day{font:700 38px/1 var(--serif);letter-spacing:-.02em}
-.dm{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.35}
-.rt{display:flex;gap:10px;align-items:baseline;margin:0 0 4px;font-size:15.5px;line-height:1.5}
-.tag{flex:none;width:2.4em;font-size:12.5px;font-weight:600;color:var(--blue)}
-.tag.eco{color:#a67a12}
-:root[data-theme=dark] .tag.eco{color:var(--sun)}
-.empty{padding:56px 0;color:var(--mut);text-align:center}
-
-/* ---------- 상세 ---------- */
-.back{margin:-6px 0 18px}
-.hd{display:flex;gap:16px;align-items:flex-end;margin-bottom:6px}
-.big{font:700 64px/.95 var(--serif);letter-spacing:-.03em}
-.wk{color:var(--mut);padding-bottom:6px;line-height:1.35}
-.heads{margin:18px 0 26px}
-.heads .rt{font:700 19px/1.5 var(--serif)}
-.article{font:400 17px/2 var(--serif);white-space:pre-wrap;word-break:break-word;max-width:34em}
-.article a{color:var(--blue);text-underline-offset:3px;word-break:break-all}
-.concept{margin-top:34px;padding:18px 18px 20px;background:var(--sun-soft);border-left:4px solid var(--sun);border-radius:0 12px 12px 0}
-.concept h3{margin:0 0 8px;font:700 17px var(--serif)}
-.concept .article{font-size:16px;line-height:1.9}
-
-/* ---------- 입력 ---------- */
-label{display:block;font-size:13px;color:var(--mut);margin:18px 0 4px}
-.field{margin-top:0}
-
-@media (max-width:600px), (max-height:650px){
-  .wrap{padding:12px max(16px,env(safe-area-inset-right)) 20px max(16px,env(safe-area-inset-left))}
-  .top{gap:8px;margin-bottom:12px}
-  .brand{font-size:18px}
-  .link{flex-shrink:0}
-  .row{grid-template-columns:52px minmax(0,1fr);gap:10px;padding:12px 0}
-  .rt,.article{overflow-wrap:anywhere}
-  .day{font-size:32px}
-  .empty{padding:24px 0}
-}
-
-@media (max-width:600px), (max-height:650px){
-  .auth{min-height:0;overflow:visible}
-  .sun{right:0;top:0;width:92px;height:92px;opacity:.5}
-  .auth h1{font-size:clamp(24px,7.5vw,34px);margin-bottom:6px}
-  .auth h1 br{display:none}
-  .auth .lede{font-size:14px;line-height:1.45;margin-bottom:12px}
-  .auth .today{font-size:13px}
-  .auth .btns{width:100%}
-  .auth .btn,.auth .field{min-height:44px;padding:7px 12px}
-  .auth .divider{margin:5px 0}
-  .auth .err{margin-top:6px}
-  .auth .err:empty{margin:0;min-height:0}
-  .public-briefing-nav{margin-bottom:6px}
-  .public-briefing-nav a{align-items:center;min-height:44px}
-}
-
-.morning-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 24px}
-.morning-header h1{font-size:clamp(25px,7vw,40px);letter-spacing:-.045em;line-height:1.2;margin:0}
-.latest-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
-.latest-heading h2{font-size:16px;margin:0}
-.latest-heading time,#latestStatus{font-size:14px;color:var(--mut)}
-.latest-cards{display:grid;gap:10px}
-.latest-card{display:block;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
-.latest-card:hover{border-color:var(--blue)}
-.latest-card h3{font-size:18px;line-height:1.4;margin:3px 0 0;letter-spacing:-.02em}
-.latest-card p{font-size:14px;line-height:1.55;color:var(--mut);margin:6px 0 0}
-.past-link,.private-records summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;color:var(--blue);text-decoration:none;font-size:14px;cursor:pointer}
-.past-link{margin-top:8px}
-.private-records{border-top:1px solid var(--line)}
-.private-records summary::after{content:'+'}
-.private-records[open] summary::after{content:'−'}
-.private-records .auth{min-height:0;padding:10px 0 20px}
-.private-records .sun{display:none}
+h1{font-size:clamp(28px,8vw,44px);letter-spacing:-.045em;line-height:1.15;margin:0 0 13px}
+.today-title{font-size:16px;margin:0 0 10px}
+.issue-card{display:block;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);text-decoration:none}
+.issue-card:hover{border-color:var(--blue)}
+.issue-card[hidden]{display:none}
+.issue-card time,#latestStatus{font-size:14px;color:var(--mut)}
+.issue-topic{margin-top:12px}
+.issue-topic h3{font-size:17px;line-height:1.4;margin:3px 0 0;overflow-wrap:anywhere}
+.issue-topic p{font-size:14px;color:var(--mut);line-height:1.5;margin:4px 0 0}
+.issue-label{color:var(--blue);font-size:13px;font-weight:600}
+.issue-label.economy{color:#87610c}
+:root[data-theme=dark] .issue-label.economy{color:var(--sun)}
+.issue-link,.past-link{display:flex;justify-content:space-between;align-items:center;color:var(--blue);font-size:14px}
+.issue-link{margin-top:15px}
+.past-link{min-height:44px;margin-top:10px;text-decoration:none}
+@media(max-width:600px){.wrap{padding:12px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}.reader-toolbar{margin-bottom:16px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="morning-header">
+  <div class="reader-toolbar"><form class="briefing-search" role="search" action="./briefings/" method="get"><input id="briefingQuery" type="search" name="q" placeholder="브리핑 제목, 날짜 검색" aria-label="브리핑 제목, 날짜 검색"><button type="submit">검색</button></form><button type="button" class="theme-toggle" id="themeToggle" aria-label="화면 모드">
+  <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+  <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg>
+</button></div>
+  <main>
     <h1>모닝 브리핑</h1>
-    <button type="button" class="theme-toggle" id="themeToggle">화면 모드</button>
-  </header>
-  <main class="morning-main">
-    <section aria-labelledby="latestTitle">
-      <div class="latest-heading"><h2 id="latestTitle">최신 브리핑</h2><time id="latestDate"></time></div>
+    <section aria-labelledby="todayTitle">
+      <h2 class="today-title" id="todayTitle">오늘 브리핑</h2>
       <p id="latestStatus" role="status">브리핑을 불러오는 중…</p>
-      <div id="latestCards" class="latest-cards"></div>
+      <a id="latestIssue" class="issue-card" hidden>
+        <time id="latestDate"></time>
+        <div id="latestTopics"></div>
+        <span class="issue-link">브리핑 읽기 <span aria-hidden="true">→</span></span>
+      </a>
     </section>
     <a class="past-link" href="./briefings/">지난 브리핑 보기 <span aria-hidden="true">→</span></a>
   </main>
-  <details class="private-records">
-    <summary>내 기록</summary>
-
-  <section id="authView" class="auth hide">
-    <div class="sun" aria-hidden="true"></div>
-    <p class="today" id="todayText"></p>
-    <h1>내 기록</h1>
-    <p class="lede">로그인하면 이전에 저장한 브리핑을 볼 수 있습니다.</p>
-    <div class="btns">
-      <button class="btn main" id="googleBtn">Google로 로그인</button>
-      <div class="divider">또는 이메일로</div>
-      <input class="field" id="email" type="email" placeholder="이메일" autocomplete="email">
-      <input class="field" id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" style="margin-top:10px">
-      <button class="btn" id="loginBtn" style="margin-top:10px">이메일로 로그인</button>
-      <div class="err" id="authErr" role="alert"></div>
-    </div>
-  </section>
-
-  <div id="appView" class="hide">
-    <header class="top">
-      <div class="brand">모닝 브리핑</div>
-      <button class="link" id="logoutBtn">로그아웃</button>
-    </header>
-
-    <section id="listView">
-      <div class="tools">
-        <input class="search" id="q" type="search" placeholder="제목, 본문, 개념 검색" aria-label="검색">
-      </div>
-      <div id="list"></div>
-    </section>
-
-    <section id="detailView" class="hide">
-      <button class="link back" id="backBtn">목록으로</button>
-      <div class="hd"><div class="big" id="dDay"></div><div class="wk" id="dWk"></div></div>
-      <div class="heads" id="dHeads"></div>
-      <div class="article" id="dBody"></div>
-      <div class="concept hide" id="dConBox"><h3>오늘의 핵심 개념</h3><div class="article" id="dCon"></div></div>
-    </section>
-  </div>
-  </details>
 </div>
-
 <script type="module">
 const status = document.getElementById('latestStatus');
 try {
@@ -221,143 +111,37 @@ try {
   if (!response.ok) throw new Error('HTTP ' + response.status);
   const entries = await response.json();
   const latest = entries.filter(entry => /^\d{4}-\d{2}-\d{2}$/.test(entry.date)).sort((a,b) => b.date.localeCompare(a.date))[0];
-  if (latest) {
+  if (!latest) {
+    status.textContent = '게시된 브리핑이 아직 없습니다.';
+  } else {
     const date = document.getElementById('latestDate');
     date.dateTime = latest.date;
-    date.textContent = latest.date.replaceAll('-', '.');
+    date.textContent = new Intl.DateTimeFormat('ko-KR', {month:'long', day:'numeric', timeZone:'UTC'}).format(new Date(latest.date));
+    const topics = document.getElementById('latestTopics');
     for (const [label, title, summary] of [['시사', latest.cur, latest.curSummary], ['경제', latest.eco, latest.ecoSummary]]) {
-      const card = document.createElement('a');
-      card.className = 'latest-card';
-      card.href = './briefings/?date=' + latest.date;
+      const topic = document.createElement('div');
+      topic.className = 'issue-topic';
       const category = document.createElement('span');
-      category.className = 'tag' + (label === '경제' ? ' eco' : '');
+      category.className = label === '경제' ? 'issue-label economy' : 'issue-label';
       category.textContent = label;
       const heading = document.createElement('h3');
       heading.textContent = title;
-      card.append(category, heading);
+      topic.append(category, heading);
       if (summary) {
         const text = document.createElement('p');
         text.textContent = summary;
-        card.append(text);
+        topic.append(text);
       }
-      document.getElementById('latestCards').append(card);
+      topics.append(topic);
     }
+    const issue = document.getElementById('latestIssue');
+    issue.href = './briefings/?date=' + latest.date;
+    issue.hidden = false;
     status.remove();
-  } else {
-    status.textContent = '게시된 브리핑이 아직 없습니다.';
   }
 } catch {
-  status.textContent = '최신 브리핑을 불러오지 못했습니다.';
+  status.textContent = '브리핑을 불러오지 못했습니다.';
 }
-</script>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword, signOut }
-  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, onSnapshot }
-  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyClFQlfSb4XzKaJh9rsPFCHjHLomJukjLc",
-  authDomain: "harugyeol-e7866.firebaseapp.com",
-  projectId: "harugyeol-e7866",
-  storageBucket: "harugyeol-e7866.firebasestorage.app",
-  messagingSenderId: "498163753241",
-  appId: "1:498163753241:web:e0e55fe369c6be76cca588"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app, "archive");
-const $ = id => document.getElementById(id);
-const WK = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
-let items = [], unsub = null;
-
-const show = v => ["listView","detailView"].forEach(x => $(x).classList.toggle("hide", x !== v));
-const parts = d => { const [y,m,dd] = (d||"").split("-"); return { y, m: +m, d: dd, w: WK[new Date(d + "T00:00:00").getDay()] }; };
-const kst = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
-
-{ const p = parts(kst()); $("todayText").textContent = p.y + "년 " + p.m + "월 " + +p.d + "일 " + p.w; }
-
-function linkify(el, text) {
-  el.textContent = "";
-  const re = /(https?:\/\/[^\s)<>\]]+)/g;
-  let last = 0, m;
-  while ((m = re.exec(text))) {
-    if (m.index > last) el.appendChild(document.createTextNode(text.slice(last, m.index)));
-    const a = document.createElement("a");
-    a.href = m[1]; a.textContent = m[1]; a.target = "_blank"; a.rel = "noopener noreferrer";
-    el.appendChild(a); last = m.index + m[1].length;
-  }
-  if (last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
-}
-function titleRow(label, cls, text) {
-  const r = document.createElement("div"); r.className = "rt";
-  const t = document.createElement("span"); t.className = "tag " + cls; t.textContent = label;
-  const s = document.createElement("span"); s.textContent = text || "-";
-  r.appendChild(t); r.appendChild(s); return r;
-}
-
-// ---- 로그인 ----
-$("googleBtn").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("authErr").textContent = "로그인에 실패했어요: " + e.code);
-$("loginBtn").onclick = () => signInWithEmailAndPassword(auth, $("email").value, $("pw").value)
-  .catch(e => $("authErr").textContent = "로그인에 실패했어요: " + e.code);
-$("logoutBtn").onclick = () => signOut(auth);
-
-onAuthStateChanged(auth, user => {
-  if (unsub) { unsub(); unsub = null; }
-  items = [];
-  if (!user) { $("authView").classList.remove("hide"); $("appView").classList.add("hide"); return; }
-  $("authView").classList.add("hide"); $("appView").classList.remove("hide"); show("listView");
-  unsub = onSnapshot(collection(db, "users", user.uid, "briefings"),
-    snap => { items = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); },
-    err => { $("list").innerHTML = ""; const p = document.createElement("p"); p.className = "empty"; p.textContent = "불러오지 못했어요 (" + err.code + "). Firestore 규칙을 확인해 주세요."; $("list").appendChild(p); });
-});
-
-// ---- 목록 ----
-function render() {
-  const q = $("q").value.trim().toLowerCase();
-  let list = items.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-  if (q) list = list.filter(x => [x.cur, x.eco, x.body, x.con].join("\n").toLowerCase().includes(q));
-  const box = $("list"); box.textContent = "";
-  if (!list.length) {
-    const p = document.createElement("p"); p.className = "empty";
-    p.textContent = items.length ? "검색 결과가 없어요." : "저장된 내 기록이 없습니다.";
-    box.appendChild(p); return;
-  }
-  list.forEach(x => {
-    const p = parts(x.date);
-    const row = document.createElement("div"); row.className = "row"; row.tabIndex = 0;
-    const l = document.createElement("div");
-    const day = document.createElement("div"); day.className = "day"; day.textContent = p.d;
-    const dm = document.createElement("div"); dm.className = "dm"; dm.textContent = p.y + "년 " + p.m + "월 " + p.w;
-    l.appendChild(day); l.appendChild(dm);
-    const r = document.createElement("div");
-    r.appendChild(titleRow("시사", "cur", x.cur)); r.appendChild(titleRow("경제", "eco", x.eco));
-    row.appendChild(l); row.appendChild(r);
-    row.onclick = () => openDetail(x.id);
-    row.onkeydown = e => { if (e.key === "Enter") openDetail(x.id); };
-    box.appendChild(row);
-  });
-}
-
-// ---- 상세 ----
-function openDetail(id) {
-  const cur = items.find(x => x.id === id); if (!cur) return;
-  const p = parts(cur.date);
-  $("dDay").textContent = p.m + "." + p.d;
-  $("dWk").textContent = p.y + "년\n" + p.w; $("dWk").style.whiteSpace = "pre-line";
-  const h = $("dHeads"); h.textContent = "";
-  if (cur.cur) h.appendChild(titleRow("시사", "cur", cur.cur));
-  if (cur.eco) h.appendChild(titleRow("경제", "eco", cur.eco));
-  linkify($("dBody"), cur.body || "");
-  $("dConBox").classList.toggle("hide", !cur.con);
-  linkify($("dCon"), cur.con || "");
-  show("detailView"); window.scrollTo(0, 0);
-}
-
-$("backBtn").onclick = () => show("listView");
-$("q").oninput = render;
 </script>
 </body>
 </html>
