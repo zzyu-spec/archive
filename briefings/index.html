@@ -194,12 +194,12 @@ textarea.tall{min-height:280px}
 .english-original [lang=en]{font-weight:600}
 .language-label{display:block;font-size:12px;font-weight:700;color:var(--blue)}
 .english-explanation{padding-inline:2px}
-.term-button{display:inline;padding:0 .1em;border:0;border-radius:3px;font:inherit;background:var(--blue-soft);color:var(--blue);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:.18em;cursor:pointer}
+.term-button{display:inline;padding:0 .1em;border:0;border-radius:3px;font:inherit;font-size:.94em;background:var(--blue-soft);color:var(--blue);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:.18em;cursor:pointer}
 #termDialog{max-width:min(26rem,calc(100% - 32px));border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--paper);color:var(--ink)}
 #termDialog::backdrop{background:rgba(7,15,23,.58)}
-#termDialog h2{font-size:18px;margin:0}
+#termDialog h2{font-size:16px;margin:0}
 #termDialog p{font-size:15px;margin:8px 0 12px}
-#termDialog button{border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--blue-soft);color:var(--ink);cursor:pointer}
+#termDialog button{border:1px solid var(--line);border-radius:7px;font-size:13px;min-height:32px;padding:3px 9px;background:var(--blue-soft);color:var(--ink);cursor:pointer}
 .concept dt{font-weight:700}
 .concept dd{margin:0 0 10px}
 </style>
@@ -247,6 +247,16 @@ const glossary = new Map();
 const termDialog = document.getElementById('termDialog');
 const termTitle = document.getElementById('termTitle');
 const termDefinition = document.getElementById('termDefinition');
+function isBackdrop(event) {
+  const bounds = termDialog.getBoundingClientRect();
+  return event.target === termDialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom);
+}
+let pressedBackdrop = false;
+termDialog.addEventListener('pointerdown', event => { pressedBackdrop = isBackdrop(event); });
+termDialog.addEventListener('click', event => {
+  if (pressedBackdrop && isBackdrop(event)) termDialog.close();
+  pressedBackdrop = false;
+});
 function appendWords(parent, text) {
   const names = [...glossary.keys()].sort((a,b) => b.length - a.length);
   if (!names.length) {
