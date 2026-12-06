@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아침 브레인 스태킹 공개 브리핑</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.65 system-ui,sans-serif}
+body{max-width:44rem;margin:3rem auto;padding:0 1.25rem}
+h1,h2,h3{line-height:1.3} h1{font-family:Georgia,serif}
+li{margin:.5rem 0} a{overflow-wrap:anywhere}
+article p{white-space:pre-wrap;overflow-wrap:anywhere}
+time{font-variant-numeric:tabular-nums}
+</style>
+<nav><a href="../">아카이브 홈</a> · <a href="./">공개 목록</a></nav>
+<main>
+<h1>아침 브레인 스태킹</h1>
+<p id="status" role="status">브리핑을 불러오는 중…</p>
+<div id="results"></div>
+</main>
+<script type="module">
+const status = document.getElementById('status');
+const results = document.getElementById('results');
+const validDate = date => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date);
+const date = new URLSearchParams(location.search).get('date');
+const add = (parent, tag, value) => {
+  const element = document.createElement(tag);
+  element.textContent = value;
+  parent.append(element);
+  return element;
+};
+async function read(file) {
+  const response = await fetch(file);
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  return response.json();
+}
+function writeText(paragraph, text) {
+  const urls = /https?:\/\/[^\s<>()\[\]]+/g;
+  let offset = 0;
+  for (const match of text.matchAll(urls)) {
+    paragraph.append(text.slice(offset, match.index));
+    const link = add(paragraph, 'a', match[0]);
+    link.href = match[0];
+    offset = match.index + match[0].length;
+  }
+  paragraph.append(text.slice(offset));
+}
+try {
+  if (date !== null) {
+    if (!validDate(date)) throw new Error('날짜 형식');
+    const issue = await read(date + '.json');
+    document.title = date + ' · 아침 브레인 스태킹';
+    const article = add(results, 'article', '');
+    add(article, 'h2', date);
+    add(article, 'h3', '시사 · ' + issue.cur);
+    add(article, 'h3', '경제 · ' + issue.eco);
+    writeText(add(article, 'p', ''), issue.body);
+    if (issue.con) {
+      add(article, 'h3', '오늘의 핵심 개념');
+      writeText(add(article, 'p', ''), issue.con);
+    }
+    status.remove();
+  } else {
+    const entries = await read('index.json');
+    const list = add(results, 'ul', '');
+    for (const issue of entries.filter(item => validDate(item.date)).sort((a,b) => b.date.localeCompare(a.date))) {
+      const item = add(list, 'li', '');
+      const link = add(item, 'a', issue.date + ' · ' + issue.cur + ' / ' + issue.eco);
+      link.href = '?date=' + issue.date;
+    }
+    if (list.children.length) status.remove();
+    else status.textContent = '공개된 브리핑이 아직 없습니다.';
+  }
+} catch {
+  status.textContent = '브리핑을 불러오지 못했습니다.';
+}
+</script>
+</html>
