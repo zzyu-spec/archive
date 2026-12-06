@@ -50,6 +50,8 @@ button,input,textarea{font:inherit;color:inherit}
 
 /* ---------- 상단 ---------- */
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.public-briefing-nav{display:flex;justify-content:flex-end;margin-bottom:12px}
+.public-briefing-nav a{display:inline-flex;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--blue);font-size:14px;text-decoration:none}
 .brand{font:700 20px var(--serif);letter-spacing:-.01em}
 .link{background:none;border:0;color:var(--mut);cursor:pointer;padding:6px 2px;font-size:14px}
 
@@ -97,7 +99,7 @@ textarea.tall{min-height:280px}
 </head>
 <body>
 <div class="wrap">
-  <nav aria-label="공개 브리핑"><a href="./briefings/">공개 브리핑 보기</a></nav>
+  <nav class="public-briefing-nav" aria-label="공개 브리핑"><a href="./briefings/">공개 브리핑 보기</a></nav>
 
   <section id="authView" class="auth hide">
     <div class="sun" aria-hidden="true"></div>
