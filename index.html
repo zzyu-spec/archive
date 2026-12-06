@@ -2,98 +2,158 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>아침 브레인 스태킹 아카이브</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef3f6">
+<title>아침 브레인 스태킹</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#faf8f4;--card:#fff;--tx:#23211d;--mut:#7a746a;--ln:#e6e1d8;--ac:#2f5d8a;--acbg:#e8f0f7;--danger:#b3402f}
-@media (prefers-color-scheme:dark){:root{--bg:#1b1a18;--card:#252321;--tx:#ece8e0;--mut:#9a948a;--ln:#38352f;--ac:#8db8e3;--acbg:#27333f;--danger:#e58a7a;color-scheme:dark}}
+:root{
+  --bg:#eef3f6; --paper:#f9fbfc; --ink:#1b2a3a; --mut:#66788a; --line:#d5dee6;
+  --blue:#2a5d8f; --blue-soft:#dce8f2; --sun:#f2c14e; --sun-soft:#fbeab8; --danger:#b54a3a;
+  --serif:"Gowun Batang","Noto Serif KR","Batang",serif;
+  --sans:"IBM Plex Sans KR","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121a22; --paper:#18222c; --ink:#e7edf2; --mut:#92a3b3; --line:#2b3a48;
+  --blue:#8fb9e0; --blue-soft:#1f3042; --sun:#e8b94a; --sun-soft:#3a3320; --danger:#e58a7a; color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.7 "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-.wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
-h1{font-size:22px;margin:4px 0 2px}
-.sub{color:var(--mut);font-size:14px;margin:0 0 16px}
-.bar{display:flex;gap:8px;margin-bottom:14px}
-input,textarea{width:100%;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
-textarea{resize:vertical;min-height:90px}
-button{font:inherit;cursor:pointer;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 14px}
-button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
-button.del{color:var(--danger)}
-.item{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
-.item:hover{border-color:var(--ac)}
-.date{font-size:13px;color:var(--ac);font-weight:600}
-.t{margin:2px 0 0;font-size:15px}
-.t b{display:inline-block;min-width:2.6em;color:var(--mut);font-weight:600;font-size:13px}
-.panel{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:16px;margin-bottom:16px}
-label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
-.body{white-space:pre-wrap;word-break:break-word;line-height:1.85}
-.body a{color:var(--ac)}
-.box{background:var(--acbg);border-radius:10px;padding:12px 14px;margin-top:16px}
-.box h3{margin:0 0 6px;font-size:15px}
-.mut{color:var(--mut);font-size:13px}
-.hide{display:none}
-.actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.err{color:var(--danger);font-size:14px;min-height:1.4em}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--sans);
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:640px;margin:0 auto;padding:22px 20px 80px}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.hide{display:none!important}
+
+/* ---------- 로그인 ---------- */
+.auth{min-height:100vh;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.sun{position:absolute;right:-70px;top:12vh;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle at 40% 40%,#fbe3a0,var(--sun));opacity:.9;
+  animation:rise 1.4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{transform:translateY(90px);opacity:0}to{transform:none;opacity:.9}}
+@media (prefers-reduced-motion:reduce){.sun{animation:none}}
+.auth h1{position:relative;font:700 44px/1.15 var(--serif);margin:0 0 14px;letter-spacing:-.02em}
+.auth .today{position:relative;font:400 15px var(--sans);color:var(--mut);margin:0 0 6px}
+.auth .lede{position:relative;color:var(--mut);max-width:20em;margin:0 0 34px}
+.auth form,.auth .btns{position:relative;max-width:340px}
+.btn{display:block;width:100%;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:13px 16px;font-weight:500;cursor:pointer;text-align:center}
+.btn.main{background:var(--blue);border-color:var(--blue);color:#fff}
+@media (prefers-color-scheme:dark){.btn.main{color:#0f1a24}}
+.btn+.btn{margin-top:10px}
+.field{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;margin-top:10px}
+.field::placeholder{color:var(--mut)}
+.divider{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:13px;margin:18px 0 8px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.err{color:var(--danger);font-size:14px;min-height:1.5em;margin-top:12px}
+
+/* ---------- 상단 ---------- */
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.brand{font:700 20px var(--serif);letter-spacing:-.01em}
+.link{background:none;border:0;color:var(--mut);cursor:pointer;padding:6px 2px;font-size:14px}
+
+/* ---------- 목록 ---------- */
+.tools{display:flex;gap:10px;margin-bottom:8px}
+.search{flex:1;border:0;border-bottom:1.5px solid var(--line);background:transparent;padding:10px 2px;border-radius:0}
+.search:focus{outline:none;border-color:var(--blue)}
+.add{border:0;background:var(--blue);color:#fff;border-radius:999px;padding:9px 18px;font-weight:600;cursor:pointer;white-space:nowrap}
+@media (prefers-color-scheme:dark){.add{color:#0f1a24}}
+.row{display:grid;grid-template-columns:64px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.row:hover .rt{color:var(--blue)}
+.day{font:700 38px/1 var(--serif);letter-spacing:-.02em}
+.dm{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.35}
+.rt{display:flex;gap:10px;align-items:baseline;margin:0 0 4px;font-size:15.5px;line-height:1.5}
+.tag{flex:none;width:2.4em;font-size:12.5px;font-weight:600;color:var(--blue)}
+.tag.eco{color:#a67a12}
+@media (prefers-color-scheme:dark){.tag.eco{color:var(--sun)}}
+.empty{padding:56px 0;color:var(--mut);text-align:center}
+
+/* ---------- 상세 ---------- */
+.back{margin:-6px 0 18px}
+.hd{display:flex;gap:16px;align-items:flex-end;margin-bottom:6px}
+.big{font:700 64px/.95 var(--serif);letter-spacing:-.03em}
+.wk{color:var(--mut);padding-bottom:6px;line-height:1.35}
+.heads{margin:18px 0 26px}
+.heads .rt{font:700 19px/1.5 var(--serif)}
+.article{font:400 17px/2 var(--serif);white-space:pre-wrap;word-break:break-word;max-width:34em}
+.article a{color:var(--blue);text-underline-offset:3px;word-break:break-all}
+.concept{margin-top:34px;padding:18px 18px 20px;background:var(--sun-soft);border-left:4px solid var(--sun);border-radius:0 12px 12px 0}
+.concept h3{margin:0 0 8px;font:700 17px var(--serif)}
+.concept .article{font-size:16px;line-height:1.9}
+.acts{display:flex;gap:16px;align-items:center;margin-top:34px;padding-top:16px;border-top:1px solid var(--line)}
+.del{color:var(--danger)}
+
+/* ---------- 입력 ---------- */
+.form h2{font:700 22px var(--serif);margin:0 0 4px}
+label{display:block;font-size:13px;color:var(--mut);margin:18px 0 4px}
+textarea.field{min-height:92px;resize:vertical;line-height:1.7}
+textarea.tall{min-height:280px}
+.field{margin-top:0}
+.btnrow{display:flex;gap:10px;margin-top:22px}
+.btnrow .btn{margin:0}
+.mut{color:var(--mut)}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <!-- 로그인 -->
-  <div id="authView" class="hide">
-    <h1>아침 브레인 스태킹 아카이브</h1>
-    <p class="sub">일정관리 사이트와 같은 계정으로 로그인하세요.</p>
-    <div class="panel">
-      <button class="pri" id="googleBtn" style="width:100%">Google로 로그인</button>
-      <label for="email">이메일</label><input id="email" type="email" autocomplete="email">
-      <label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password">
-      <div class="actions"><button id="loginBtn">이메일 로그인</button></div>
-      <div class="err" id="authErr"></div>
+  <section id="authView" class="auth hide">
+    <div class="sun" aria-hidden="true"></div>
+    <p class="today" id="todayText"></p>
+    <h1>아침 브레인<br>스태킹</h1>
+    <p class="lede">시사 한 건, 경제 한 건. 아침마다 읽은 브리핑을 날짜별로 쌓아 둡니다.</p>
+    <div class="btns">
+      <button class="btn main" id="googleBtn">Google로 로그인</button>
+      <div class="divider">또는 이메일로</div>
+      <input class="field" id="email" type="email" placeholder="이메일" autocomplete="email">
+      <input class="field" id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" style="margin-top:10px">
+      <button class="btn" id="loginBtn" style="margin-top:10px">이메일로 로그인</button>
+      <div class="err" id="authErr" role="alert"></div>
     </div>
-  </div>
+  </section>
 
-  <!-- 앱 -->
   <div id="appView" class="hide">
-    <div class="top">
-      <div><h1>아침 브레인 스태킹 아카이브</h1><p class="sub" id="who"></p></div>
-      <button id="logoutBtn">로그아웃</button>
-    </div>
+    <header class="top">
+      <div class="brand">아침 브레인 스태킹</div>
+      <button class="link" id="logoutBtn">로그아웃</button>
+    </header>
 
-    <div id="listView">
-      <div class="bar">
-        <input id="q" type="search" placeholder="제목·본문·개념 검색">
-        <button class="pri" id="newBtn">+ 새 브리핑</button>
+    <section id="listView">
+      <div class="tools">
+        <input class="search" id="q" type="search" placeholder="제목, 본문, 개념 검색" aria-label="검색">
+        <button class="add" id="newBtn">새 브리핑</button>
       </div>
       <div id="list"></div>
-    </div>
+    </section>
 
-    <div id="formView" class="hide">
-      <div class="panel">
-        <label for="fDate">날짜</label><input id="fDate" type="date">
-        <label for="fCur">시사 제목</label><input id="fCur">
-        <label for="fEco">경제 제목</label><input id="fEco">
-        <label for="fBody">브리핑 전문 (그대로 붙여넣기, 링크는 자동으로 클릭 가능)</label>
-        <textarea id="fBody" style="min-height:260px"></textarea>
-        <label for="fCon">오늘의 핵심 개념</label>
-        <textarea id="fCon"></textarea>
-        <div class="actions"><button class="pri" id="saveBtn">저장</button><button id="cancelBtn">취소</button></div>
+    <section id="formView" class="form hide">
+      <h2 id="formTitle">새 브리핑</h2>
+      <label for="fDate">날짜</label><input class="field" id="fDate" type="date">
+      <label for="fCur">시사 제목</label><input class="field" id="fCur">
+      <label for="fEco">경제 제목</label><input class="field" id="fEco">
+      <label for="fBody">브리핑 전문 (그대로 붙여넣기, 링크는 자동으로 연결돼요)</label>
+      <textarea class="field tall" id="fBody"></textarea>
+      <label for="fCon">오늘의 핵심 개념</label>
+      <textarea class="field" id="fCon"></textarea>
+      <div class="btnrow">
+        <button class="btn main" id="saveBtn">저장</button>
+        <button class="btn" id="cancelBtn">취소</button>
       </div>
-    </div>
+    </section>
 
-    <div id="detailView" class="hide">
-      <button id="backBtn">← 목록</button>
-      <div class="panel" style="margin-top:12px">
-        <div class="date" id="dDate"></div>
-        <h2 id="dTitle" style="font-size:18px;margin:4px 0 12px;white-space:pre-line"></h2>
-        <div class="body" id="dBody"></div>
-        <div class="box hide" id="dConBox"><h3>오늘의 핵심 개념</h3><div class="body" id="dCon"></div></div>
-        <div class="actions">
-          <button id="editBtn">수정</button>
-          <button class="del" id="delBtn">삭제</button>
-          <span class="mut hide" id="delAsk">정말 삭제할까요? <button class="del" id="delYes">삭제 확인</button></span>
-        </div>
+    <section id="detailView" class="hide">
+      <button class="link back" id="backBtn">목록으로</button>
+      <div class="hd"><div class="big" id="dDay"></div><div class="wk" id="dWk"></div></div>
+      <div class="heads" id="dHeads"></div>
+      <div class="article" id="dBody"></div>
+      <div class="concept hide" id="dConBox"><h3>오늘의 핵심 개념</h3><div class="article" id="dCon"></div></div>
+      <div class="acts">
+        <button class="link" id="editBtn">수정</button>
+        <button class="link del" id="delBtn">삭제</button>
+        <span class="mut hide" id="delAsk">정말 삭제할까요? <button class="link del" id="delYes">삭제 확인</button></span>
       </div>
-    </div>
+    </section>
   </div>
 </div>
 
@@ -104,7 +164,6 @@ import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signI
 import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// 일정관리 사이트와 같은 Firebase 프로젝트 설정
 const firebaseConfig = {
   apiKey: "AIzaSyClFQlfSb4XzKaJh9rsPFCHjHLomJukjLc",
   authDomain: "harugyeol-e7866.firebaseapp.com",
@@ -118,11 +177,14 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const $ = id => document.getElementById(id);
+const WK = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
 let items = [], cur = null, uid = null, unsub = null;
 
 const show = v => ["listView","formView","detailView"].forEach(x => $(x).classList.toggle("hide", x !== v));
-const fmt = d => (d || "").replace(/-/g, ".");
-const today = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+const parts = d => { const [y,m,dd] = (d||"").split("-"); return { y, m: +m, d: dd, w: WK[new Date(d + "T00:00:00").getDay()] }; };
+const kst = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+
+{ const p = parts(kst()); $("todayText").textContent = p.y + "년 " + p.m + "월 " + +p.d + "일 " + p.w; }
 
 function linkify(el, text) {
   el.textContent = "";
@@ -136,11 +198,17 @@ function linkify(el, text) {
   }
   if (last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
 }
+function titleRow(label, cls, text) {
+  const r = document.createElement("div"); r.className = "rt";
+  const t = document.createElement("span"); t.className = "tag " + cls; t.textContent = label;
+  const s = document.createElement("span"); s.textContent = text || "-";
+  r.appendChild(t); r.appendChild(s); return r;
+}
 
 // ---- 로그인 ----
-$("googleBtn").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("authErr").textContent = e.message);
+$("googleBtn").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("authErr").textContent = "로그인에 실패했어요: " + e.code);
 $("loginBtn").onclick = () => signInWithEmailAndPassword(auth, $("email").value, $("pw").value)
-  .catch(e => $("authErr").textContent = "로그인 실패: " + e.code);
+  .catch(e => $("authErr").textContent = "로그인에 실패했어요: " + e.code);
 $("logoutBtn").onclick = () => signOut(auth);
 
 onAuthStateChanged(auth, user => {
@@ -148,43 +216,48 @@ onAuthStateChanged(auth, user => {
   items = []; cur = null;
   if (!user) { uid = null; $("authView").classList.remove("hide"); $("appView").classList.add("hide"); return; }
   uid = user.uid;
-  $("who").textContent = user.email || user.displayName || "";
   $("authView").classList.add("hide"); $("appView").classList.remove("hide"); show("listView");
-  // 본인 데이터만: users/{uid}/briefings
   unsub = onSnapshot(collection(db, "users", uid, "briefings"),
     snap => { items = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); },
-    err => { $("list").textContent = "불러오기 실패: " + err.code + " (Firestore 규칙을 확인하세요)"; });
+    err => { $("list").innerHTML = ""; const p = document.createElement("p"); p.className = "empty"; p.textContent = "불러오지 못했어요 (" + err.code + "). Firestore 규칙을 확인해 주세요."; $("list").appendChild(p); });
 });
 
-// ---- 화면 ----
+// ---- 목록 ----
 function render() {
   const q = $("q").value.trim().toLowerCase();
   let list = items.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   if (q) list = list.filter(x => [x.cur, x.eco, x.body, x.con].join("\n").toLowerCase().includes(q));
   const box = $("list"); box.textContent = "";
   if (!list.length) {
-    const p = document.createElement("p"); p.className = "mut";
-    p.textContent = items.length ? "검색 결과가 없습니다." : "아직 저장된 브리핑이 없습니다. '+ 새 브리핑'으로 첫 기록을 추가해 보세요.";
+    const p = document.createElement("p"); p.className = "empty";
+    p.textContent = items.length ? "검색 결과가 없어요." : "아직 기록이 없어요. 새 브리핑으로 첫 아침을 남겨 보세요.";
     box.appendChild(p); return;
   }
   list.forEach(x => {
-    const d = document.createElement("div"); d.className = "item";
-    const a = document.createElement("div"); a.className = "date"; a.textContent = fmt(x.date);
-    d.appendChild(a);
-    [["시사", x.cur], ["경제", x.eco]].forEach(([k, v]) => {
-      const r = document.createElement("div"); r.className = "t";
-      const b = document.createElement("b"); b.textContent = k;
-      r.appendChild(b); r.appendChild(document.createTextNode(v || "-")); d.appendChild(r);
-    });
-    d.onclick = () => openDetail(x.id);
-    box.appendChild(d);
+    const p = parts(x.date);
+    const row = document.createElement("div"); row.className = "row"; row.tabIndex = 0;
+    const l = document.createElement("div");
+    const day = document.createElement("div"); day.className = "day"; day.textContent = p.d;
+    const dm = document.createElement("div"); dm.className = "dm"; dm.textContent = p.y + "년 " + p.m + "월 " + p.w;
+    l.appendChild(day); l.appendChild(dm);
+    const r = document.createElement("div");
+    r.appendChild(titleRow("시사", "cur", x.cur)); r.appendChild(titleRow("경제", "eco", x.eco));
+    row.appendChild(l); row.appendChild(r);
+    row.onclick = () => openDetail(x.id);
+    row.onkeydown = e => { if (e.key === "Enter") openDetail(x.id); };
+    box.appendChild(row);
   });
 }
 
+// ---- 상세 ----
 function openDetail(id) {
   cur = items.find(x => x.id === id); if (!cur) return;
-  $("dDate").textContent = "아침 브레인 스태킹 | " + fmt(cur.date);
-  $("dTitle").textContent = [cur.cur && "시사: " + cur.cur, cur.eco && "경제: " + cur.eco].filter(Boolean).join("\n");
+  const p = parts(cur.date);
+  $("dDay").textContent = p.m + "." + p.d;
+  $("dWk").textContent = p.y + "년\n" + p.w; $("dWk").style.whiteSpace = "pre-line";
+  const h = $("dHeads"); h.textContent = "";
+  if (cur.cur) h.appendChild(titleRow("시사", "cur", cur.cur));
+  if (cur.eco) h.appendChild(titleRow("경제", "eco", cur.eco));
   linkify($("dBody"), cur.body || "");
   $("dConBox").classList.toggle("hide", !cur.con);
   linkify($("dCon"), cur.con || "");
@@ -192,9 +265,11 @@ function openDetail(id) {
   show("detailView"); window.scrollTo(0, 0);
 }
 
+// ---- 입력 ----
 function openForm(it) {
   cur = it || null;
-  $("fDate").value = it ? it.date : today();
+  $("formTitle").textContent = it ? "브리핑 수정" : "새 브리핑";
+  $("fDate").value = it ? it.date : kst();
   $("fCur").value = it?.cur || ""; $("fEco").value = it?.eco || "";
   $("fBody").value = it?.body || ""; $("fCon").value = it?.con || "";
   show("formView"); window.scrollTo(0, 0);
@@ -213,12 +288,12 @@ $("saveBtn").onclick = async () => {
   const date = $("fDate").value;
   if (!date) return alert("날짜를 입력해 주세요.");
   if (!$("fBody").value.trim()) return alert("브리핑 전문을 붙여넣어 주세요.");
-  if (items.some(x => x.id === date) && (!cur || cur.id !== date) && !confirm(fmt(date) + " 기록이 이미 있습니다. 덮어쓸까요?")) return;
+  if (items.some(x => x.id === date) && (!cur || cur.id !== date) && !confirm(date + " 기록이 이미 있어요. 덮어쓸까요?")) return;
   const data = { date, cur: $("fCur").value.trim(), eco: $("fEco").value.trim(), body: $("fBody").value, con: $("fCon").value, updated: Date.now() };
   try {
     await setDoc(doc(db, "users", uid, "briefings", date), data);
-    cur = { id: date, ...data }; openDetail(date);
-  } catch (e) { alert("저장 실패: " + e.code); }
+    cur = { id: date, ...data }; items = items.filter(x => x.id !== date).concat([cur]); openDetail(date);
+  } catch (e) { alert("저장하지 못했어요: " + e.code); }
 };
 </script>
 </body>
