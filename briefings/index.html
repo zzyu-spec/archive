@@ -208,6 +208,8 @@ textarea.tall{min-height:280px}
 .short-answer .answer-label{display:block;color:var(--blue);font-size:12px;font-weight:700;line-height:1.4;margin-bottom:3px}
 #termDialog button:focus-visible{outline-color:var(--mut)}
 #termDialog button:hover{background:var(--bg)}
+.reader-copy .english-hint{font-size:12px;color:var(--mut);margin:0 0 8px}
+.english-original .term-button{font-size:1em;background:none;font-weight:inherit}
 </style>
 <div class="wrap">
 <div class="reader-toolbar"><form class="briefing-search" role="search" action="./" method="get"><input id="briefingQuery" type="search" name="q" placeholder="키워드 검색" aria-label="키워드 검색"><button type="submit">검색</button></form><button type="button" class="theme-toggle" id="themeToggle" aria-label="화면 모드">
@@ -295,6 +297,31 @@ function appendWords(parent, text) {
     start = match.index + match[0].length;
   }
   appendNumbers(parent, text.slice(start));
+}
+let englishTerms = {};
+function writeEnglish(parent, text) {
+  const phrases = Object.keys(englishTerms).sort((a, b) => b.length - a.length);
+  if (!phrases.length) {
+    writeText(parent, text);
+    return;
+  }
+  const escaped = phrases.map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const matches = new RegExp('\\b(?:' + escaped.join('|') + ')\\b', 'gi');
+  let offset = 0;
+  for (const match of text.matchAll(matches)) {
+    appendNumbers(parent, text.slice(offset, match.index));
+    const word = add(parent, 'button', match[0]);
+    word.type = 'button';
+    word.className = 'term-button';
+    word.setAttribute('aria-label', match[0] + ' 뜻 보기');
+    word.addEventListener('click', () => {
+      termTitle.textContent = match[0];
+      termDefinition.textContent = englishTerms[match[0].toLowerCase()];
+      termDialog.showModal();
+    });
+    offset = match.index + match[0].length;
+  }
+  appendNumbers(parent, text.slice(offset));
 }
 function writeText(parent, text) {
   const tokens = /\[([^\]\n]+)\]\((https?:\/\/[^\s<>]+?)\)(?=\s|$|[.,。])|\*\*([^*\n]+)\*\*|(https?:\/\/[^\s<>\[\]]+)/g;
@@ -411,6 +438,9 @@ function renderBody(parent, text) {
       section = add(parent, 'section', '');
       section.className = 'english-card';
       add(section, 'h4', heading);
+      if (Object.keys(englishTerms).length && heading !== '오늘의 영어') {
+        add(section, 'p', '밑줄 친 영어를 누르면 이 문장에서의 뜻을 볼 수 있습니다.').className = 'english-hint';
+      }
       paragraph = null;
       continue;
     }
@@ -423,7 +453,9 @@ function renderBody(parent, text) {
       if (labelled) add(entry, 'span', labelled[1]).className = 'language-label';
       const phrase = add(entry, 'span', '');
       if (english) phrase.lang = 'en';
-      writeText(phrase, labelled?.[2] || value);
+      const content = labelled?.[2] || value;
+      if (english) writeEnglish(phrase, content);
+      else writeText(phrase, content);
       paragraph = null;
       continue;
     }
@@ -463,6 +495,7 @@ try {
   if (date !== null) {
     if (!validDate(date)) throw new Error('날짜 형식');
     const issue = await read(date + '.json');
+    englishTerms = Object.fromEntries(Object.entries(issue.englishGlossary || {}).filter(([word, definition]) => /[a-z]/i.test(word) && typeof definition === 'string').map(([word, definition]) => [word.toLowerCase(), definition]));
     document.title = date + ' 모닝 브리핑';
     document.querySelector('.public-heading').textContent = '모닝 브리핑';
     for (const line of (issue.con || '').split('\n')) {
