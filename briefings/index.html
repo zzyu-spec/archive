@@ -199,13 +199,15 @@ textarea.tall{min-height:280px}
 #termDialog::backdrop{background:rgba(7,15,23,.58)}
 #termDialog h2{font-size:16px;margin:0}
 #termDialog p{font-size:15px;margin:8px 0 12px}
-#termDialog button{border:1px solid var(--line);border-radius:7px;font-size:13px;min-height:32px;padding:3px 9px;background:var(--blue-soft);color:var(--ink);cursor:pointer}
+#termDialog button{border:1px solid var(--line);border-radius:7px;font-size:13px;min-height:32px;padding:3px 9px;background:transparent;color:var(--ink);cursor:pointer}
 .concept dt{font-weight:700}
 .concept dd{margin:0 0 10px}
 .number-token{white-space:nowrap;overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums}
 .reader-copy .reading-subhead{margin:1.5em 0 .65em;padding:8px 11px;border-left:3px solid var(--blue);border-radius:0 8px 8px 0;background:var(--blue-soft);font-size:16px;font-weight:600;line-height:1.5}
 .reader-copy .short-answer{margin:.55em 0 1em;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
 .short-answer .answer-label{display:block;color:var(--blue);font-size:12px;font-weight:700;line-height:1.4;margin-bottom:3px}
+#termDialog button:focus-visible{outline-color:var(--mut)}
+#termDialog button:hover{background:var(--bg)}
 </style>
 <div class="wrap">
 <div class="reader-toolbar"><form class="briefing-search" role="search" action="./" method="get"><input id="briefingQuery" type="search" name="q" placeholder="키워드 검색" aria-label="키워드 검색"><button type="submit">검색</button></form><button type="button" class="theme-toggle" id="themeToggle" aria-label="화면 모드">
