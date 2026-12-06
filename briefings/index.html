@@ -506,7 +506,8 @@ try {
     const back = add(article, 'a', '목록으로');
     back.className = 'link back';
     back.href = query ? './?q=' + encodeURIComponent(query) : './';
-    const editionDate = add(article, 'time', date);
+    const weekday = new Intl.DateTimeFormat('ko-KR', {weekday:'long', timeZone:'UTC'}).format(new Date(date));
+    const editionDate = add(article, 'time', date + ' ' + weekday);
     editionDate.className = 'edition-date';
     editionDate.dateTime = date;
     const heads = add(article, 'div', '');
