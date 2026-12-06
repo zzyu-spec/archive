@@ -250,8 +250,8 @@ function titleRow(parent, label, title, variant) {
   add(row, 'span', label).className = 'tag ' + variant;
   add(row, 'span', title);
 }
-async function read(file) {
-  const response = await fetch(file);
+async function read(file, options) {
+  const response = await fetch(file, options);
   if (!response.ok) throw new Error('HTTP ' + response.status);
   return response.json();
 }
@@ -493,7 +493,7 @@ function renderBody(parent, text) {
 try {
   if (date !== null) {
     if (!validDate(date)) throw new Error('날짜 형식');
-    const issue = await read(date + '.json');
+    const issue = await read(date + '.json', {cache:'no-cache'});
     englishTerms = Object.fromEntries(Object.entries(issue.englishGlossary || {}).filter(([word, definition]) => /[a-z]/i.test(word) && typeof definition === 'string').map(([word, definition]) => [word.toLowerCase(), definition]));
     document.title = date + ' 모닝 브리핑';
     document.querySelector('.public-heading').textContent = '모닝 브리핑';
