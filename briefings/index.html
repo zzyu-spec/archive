@@ -343,7 +343,9 @@ function writeChart(parent, title, headers, rows) {
     const width = Math.abs(value) / extent * (signed ? 50 : 100);
     bar.style.width = width + '%';
     bar.style.left = (signed ? (value < 0 ? 50 - width : 50) : 0) + '%';
-    add(row, 'span', rows[index][1] + ' ' + headers[1]);
+    const unit = headers[1];
+    const separator = /^(?:개|명|건|원|척|대|곳|가구|%|%p)$/.test(unit) ? '' : ' ';
+    add(row, 'span', rows[index][1].replace(/^-/, '−') + separator + unit);
   });
   return true;
 }
