@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아침 브레인 스태킹 아카이브</title>
+<style>
+:root{--bg:#faf8f4;--card:#fff;--tx:#23211d;--mut:#7a746a;--ln:#e6e1d8;--ac:#2f5d8a;--acbg:#e8f0f7;--danger:#b3402f}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1a18;--card:#252321;--tx:#ece8e0;--mut:#9a948a;--ln:#38352f;--ac:#8db8e3;--acbg:#27333f;--danger:#e58a7a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.7 "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 16px}
+.bar{display:flex;gap:8px;margin-bottom:14px}
+input,textarea{width:100%;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
+textarea{resize:vertical;min-height:90px}
+button{font:inherit;cursor:pointer;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 14px}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.del{color:var(--danger)}
+.item{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
+.item:hover{border-color:var(--ac)}
+.date{font-size:13px;color:var(--ac);font-weight:600}
+.t{margin:2px 0 0;font-size:15px}
+.t b{display:inline-block;min-width:2.6em;color:var(--mut);font-weight:600;font-size:13px}
+.panel{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+.body{white-space:pre-wrap;word-break:break-word;line-height:1.85}
+.body a{color:var(--ac)}
+.box{background:var(--acbg);border-radius:10px;padding:12px 14px;margin-top:16px}
+.box h3{margin:0 0 6px;font-size:15px}
+.mut{color:var(--mut);font-size:13px}
+.hide{display:none}
+.actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.err{color:var(--danger);font-size:14px;min-height:1.4em}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 로그인 -->
+  <div id="authView" class="hide">
+    <h1>아침 브레인 스태킹 아카이브</h1>
+    <p class="sub">일정관리 사이트와 같은 계정으로 로그인하세요.</p>
+    <div class="panel">
+      <button class="pri" id="googleBtn" style="width:100%">Google로 로그인</button>
+      <label for="email">이메일</label><input id="email" type="email" autocomplete="email">
+      <label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password">
+      <div class="actions"><button id="loginBtn">이메일 로그인</button></div>
+      <div class="err" id="authErr"></div>
+    </div>
+  </div>
+
+  <!-- 앱 -->
+  <div id="appView" class="hide">
+    <div class="top">
+      <div><h1>아침 브레인 스태킹 아카이브</h1><p class="sub" id="who"></p></div>
+      <button id="logoutBtn">로그아웃</button>
+    </div>
+
+    <div id="listView">
+      <div class="bar">
+        <input id="q" type="search" placeholder="제목·본문·개념 검색">
+        <button class="pri" id="newBtn">+ 새 브리핑</button>
+      </div>
+      <div id="list"></div>
+    </div>
+
+    <div id="formView" class="hide">
+      <div class="panel">
+        <label for="fDate">날짜</label><input id="fDate" type="date">
+        <label for="fCur">시사 제목</label><input id="fCur">
+        <label for="fEco">경제 제목</label><input id="fEco">
+        <label for="fBody">브리핑 전문 (그대로 붙여넣기, 링크는 자동으로 클릭 가능)</label>
+        <textarea id="fBody" style="min-height:260px"></textarea>
+        <label for="fCon">오늘의 핵심 개념</label>
+        <textarea id="fCon"></textarea>
+        <div class="actions"><button class="pri" id="saveBtn">저장</button><button id="cancelBtn">취소</button></div>
+      </div>
+    </div>
+
+    <div id="detailView" class="hide">
+      <button id="backBtn">← 목록</button>
+      <div class="panel" style="margin-top:12px">
+        <div class="date" id="dDate"></div>
+        <h2 id="dTitle" style="font-size:18px;margin:4px 0 12px;white-space:pre-line"></h2>
+        <div class="body" id="dBody"></div>
+        <div class="box hide" id="dConBox"><h3>오늘의 핵심 개념</h3><div class="body" id="dCon"></div></div>
+        <div class="actions">
+          <button id="editBtn">수정</button>
+          <button class="del" id="delBtn">삭제</button>
+          <span class="mut hide" id="delAsk">정말 삭제할까요? <button class="del" id="delYes">삭제 확인</button></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ▼▼▼ 일정관리 사이트에서 쓰는 firebaseConfig를 그대로 붙여넣으세요 ▼▼▼
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT",
+  appId: "YOUR_APP_ID"
+};
+// ▲▲▲
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+let items = [], cur = null, uid = null, unsub = null;
+
+const show = v => ["listView","formView","detailView"].forEach(x => $(x).classList.toggle("hide", x !== v));
+const fmt = d => (d || "").replace(/-/g, ".");
+const today = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+
+function linkify(el, text) {
+  el.textContent = "";
+  const re = /(https?:\/\/[^\s)<>\]]+)/g;
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) el.appendChild(document.createTextNode(text.slice(last, m.index)));
+    const a = document.createElement("a");
+    a.href = m[1]; a.textContent = m[1]; a.target = "_blank"; a.rel = "noopener noreferrer";
+    el.appendChild(a); last = m.index + m[1].length;
+  }
+  if (last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
+}
+
+// ---- 로그인 ----
+$("googleBtn").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("authErr").textContent = e.message);
+$("loginBtn").onclick = () => signInWithEmailAndPassword(auth, $("email").value, $("pw").value)
+  .catch(e => $("authErr").textContent = "로그인 실패: " + e.code);
+$("logoutBtn").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, user => {
+  if (unsub) { unsub(); unsub = null; }
+  items = []; cur = null;
+  if (!user) { uid = null; $("authView").classList.remove("hide"); $("appView").classList.add("hide"); return; }
+  uid = user.uid;
+  $("who").textContent = user.email || user.displayName || "";
+  $("authView").classList.add("hide"); $("appView").classList.remove("hide"); show("listView");
+  // 본인 데이터만: users/{uid}/briefings
+  unsub = onSnapshot(collection(db, "users", uid, "briefings"),
+    snap => { items = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); },
+    err => { $("list").textContent = "불러오기 실패: " + err.code + " (Firestore 규칙을 확인하세요)"; });
+});
+
+// ---- 화면 ----
+function render() {
+  const q = $("q").value.trim().toLowerCase();
+  let list = items.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  if (q) list = list.filter(x => [x.cur, x.eco, x.body, x.con].join("\n").toLowerCase().includes(q));
+  const box = $("list"); box.textContent = "";
+  if (!list.length) {
+    const p = document.createElement("p"); p.className = "mut";
+    p.textContent = items.length ? "검색 결과가 없습니다." : "아직 저장된 브리핑이 없습니다. '+ 새 브리핑'으로 첫 기록을 추가해 보세요.";
+    box.appendChild(p); return;
+  }
+  list.forEach(x => {
+    const d = document.createElement("div"); d.className = "item";
+    const a = document.createElement("div"); a.className = "date"; a.textContent = fmt(x.date);
+    d.appendChild(a);
+    [["시사", x.cur], ["경제", x.eco]].forEach(([k, v]) => {
+      const r = document.createElement("div"); r.className = "t";
+      const b = document.createElement("b"); b.textContent = k;
+      r.appendChild(b); r.appendChild(document.createTextNode(v || "-")); d.appendChild(r);
+    });
+    d.onclick = () => openDetail(x.id);
+    box.appendChild(d);
+  });
+}
+
+function openDetail(id) {
+  cur = items.find(x => x.id === id); if (!cur) return;
+  $("dDate").textContent = "아침 브레인 스태킹 | " + fmt(cur.date);
+  $("dTitle").textContent = [cur.cur && "시사: " + cur.cur, cur.eco && "경제: " + cur.eco].filter(Boolean).join("\n");
+  linkify($("dBody"), cur.body || "");
+  $("dConBox").classList.toggle("hide", !cur.con);
+  linkify($("dCon"), cur.con || "");
+  $("delAsk").classList.add("hide");
+  show("detailView"); window.scrollTo(0, 0);
+}
+
+function openForm(it) {
+  cur = it || null;
+  $("fDate").value = it ? it.date : today();
+  $("fCur").value = it?.cur || ""; $("fEco").value = it?.eco || "";
+  $("fBody").value = it?.body || ""; $("fCon").value = it?.con || "";
+  show("formView"); window.scrollTo(0, 0);
+}
+
+$("newBtn").onclick = () => openForm(null);
+$("cancelBtn").onclick = () => show(cur ? "detailView" : "listView");
+$("backBtn").onclick = () => show("listView");
+$("q").oninput = render;
+$("editBtn").onclick = () => openForm(cur);
+$("delBtn").onclick = () => $("delAsk").classList.remove("hide");
+$("delYes").onclick = async () => {
+  await deleteDoc(doc(db, "users", uid, "briefings", cur.id)); cur = null; show("listView");
+};
+$("saveBtn").onclick = async () => {
+  const date = $("fDate").value;
+  if (!date) return alert("날짜를 입력해 주세요.");
+  if (!$("fBody").value.trim()) return alert("브리핑 전문을 붙여넣어 주세요.");
+  if (items.some(x => x.id === date) && (!cur || cur.id !== date) && !confirm(fmt(date) + " 기록이 이미 있습니다. 덮어쓸까요?")) return;
+  const data = { date, cur: $("fCur").value.trim(), eco: $("fEco").value.trim(), body: $("fBody").value, con: $("fCon").value, updated: Date.now() };
+  try {
+    await setDoc(doc(db, "users", uid, "briefings", date), data);
+    cur = { id: date, ...data }; openDetail(date);
+  } catch (e) { alert("저장 실패: " + e.code); }
+};
+</script>
+</body>
+</html>
