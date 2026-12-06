@@ -94,6 +94,34 @@ textarea.tall{min-height:280px}
 .btnrow{display:flex;gap:10px;margin-top:22px}
 .btnrow .btn{margin:0}
 .mut{color:var(--mut)}
+
+@media (max-width:600px), (max-height:650px){
+  .wrap{padding:12px max(16px,env(safe-area-inset-right)) 20px max(16px,env(safe-area-inset-left))}
+  .top{gap:8px;margin-bottom:12px}
+  .brand{font-size:18px}
+  .link{flex-shrink:0}
+  .search{min-width:0}
+  .row{grid-template-columns:52px minmax(0,1fr);gap:10px;padding:12px 0}
+  .rt,.article{overflow-wrap:anywhere}
+  .day{font-size:32px}
+  .empty{padding:24px 0}
+}
+
+@media (max-width:600px), (max-height:650px){
+  .auth{min-height:0;overflow:visible}
+  .sun{right:0;top:0;width:92px;height:92px;opacity:.5}
+  .auth h1{font-size:clamp(24px,7.5vw,34px);margin-bottom:6px}
+  .auth h1 br{display:none}
+  .auth .lede{font-size:14px;line-height:1.45;margin-bottom:12px}
+  .auth .today{font-size:13px}
+  .auth .btns{width:100%}
+  .auth .btn,.auth .field{min-height:44px;padding:7px 12px}
+  .auth .divider{margin:5px 0}
+  .auth .err{margin-top:6px}
+  .auth .err:empty{margin:0;min-height:0}
+  .public-briefing-nav{margin-bottom:6px}
+  .public-briefing-nav a{align-items:center;min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -103,7 +131,7 @@ textarea.tall{min-height:280px}
   <section id="authView" class="auth hide">
     <div class="sun" aria-hidden="true"></div>
     <p class="today" id="todayText"></p>
-    <h1>아침 브레인<br>스태킹</h1>
+    <h1>아침 브레인 <br>스태킹</h1>
     <p class="lede">시사 한 건, 경제 한 건. 아침마다 읽은 브리핑을 날짜별로 쌓아 둡니다.</p>
     <div class="btns">
       <button class="btn main" id="googleBtn">Google로 로그인</button>
