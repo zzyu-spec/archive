@@ -3,20 +3,110 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>아침 브레인 스태킹 공개 브리핑</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;font:16px/1.65 system-ui,sans-serif}
-body{max-width:44rem;margin:3rem auto;padding:0 1.25rem}
-h1,h2,h3{line-height:1.3} h1{font-family:Georgia,serif}
-li{margin:.5rem 0} a{overflow-wrap:anywhere}
-article p{white-space:pre-wrap;overflow-wrap:anywhere}
-time{font-variant-numeric:tabular-nums}
+:root{
+  --bg:#eef3f6; --paper:#f9fbfc; --ink:#1b2a3a; --mut:#66788a; --line:#d5dee6;
+  --blue:#2a5d8f; --blue-soft:#dce8f2; --sun:#f2c14e; --sun-soft:#fbeab8; --danger:#b54a3a;
+  --serif:"Gowun Batang","Noto Serif KR","Batang",serif;
+  --sans:"IBM Plex Sans KR","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121a22; --paper:#18222c; --ink:#e7edf2; --mut:#92a3b3; --line:#2b3a48;
+  --blue:#8fb9e0; --blue-soft:#1f3042; --sun:#e8b94a; --sun-soft:#3a3320; --danger:#e58a7a; color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--sans);
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:640px;margin:0 auto;padding:22px 20px 80px}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.hide{display:none!important}
+
+/* ---------- 로그인 ---------- */
+.auth{min-height:100vh;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.sun{position:absolute;right:-70px;top:12vh;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle at 40% 40%,#fbe3a0,var(--sun));opacity:.9;
+  animation:rise 1.4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{transform:translateY(90px);opacity:0}to{transform:none;opacity:.9}}
+@media (prefers-reduced-motion:reduce){.sun{animation:none}}
+.auth h1{position:relative;font:700 44px/1.15 var(--serif);margin:0 0 14px;letter-spacing:-.02em}
+.auth .today{position:relative;font:400 15px var(--sans);color:var(--mut);margin:0 0 6px}
+.auth .lede{position:relative;color:var(--mut);max-width:20em;margin:0 0 34px}
+.auth form,.auth .btns{position:relative;max-width:340px}
+.btn{display:block;width:100%;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:13px 16px;font-weight:500;cursor:pointer;text-align:center}
+.btn.main{background:var(--blue);border-color:var(--blue);color:#fff}
+@media (prefers-color-scheme:dark){.btn.main{color:#0f1a24}}
+.btn+.btn{margin-top:10px}
+.field{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;margin-top:10px}
+.field::placeholder{color:var(--mut)}
+.divider{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:13px;margin:18px 0 8px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.err{color:var(--danger);font-size:14px;min-height:1.5em;margin-top:12px}
+
+/* ---------- 상단 ---------- */
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.brand{font:700 20px var(--serif);letter-spacing:-.01em}
+.link{background:none;border:0;color:var(--mut);cursor:pointer;padding:6px 2px;font-size:14px}
+
+/* ---------- 목록 ---------- */
+.tools{display:flex;gap:10px;margin-bottom:8px}
+.search{flex:1;border:0;border-bottom:1.5px solid var(--line);background:transparent;padding:10px 2px;border-radius:0}
+.search:focus{outline:none;border-color:var(--blue)}
+.add{border:0;background:var(--blue);color:#fff;border-radius:999px;padding:9px 18px;font-weight:600;cursor:pointer;white-space:nowrap}
+@media (prefers-color-scheme:dark){.add{color:#0f1a24}}
+.row{display:grid;grid-template-columns:64px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.row:hover .rt{color:var(--blue)}
+.day{font:700 38px/1 var(--serif);letter-spacing:-.02em}
+.dm{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.35}
+.rt{display:flex;gap:10px;align-items:baseline;margin:0 0 4px;font-size:15.5px;line-height:1.5}
+.tag{flex:none;width:2.4em;font-size:12.5px;font-weight:600;color:var(--blue)}
+.tag.eco{color:#a67a12}
+@media (prefers-color-scheme:dark){.tag.eco{color:var(--sun)}}
+.empty{padding:56px 0;color:var(--mut);text-align:center}
+
+/* ---------- 상세 ---------- */
+.back{margin:-6px 0 18px}
+.hd{display:flex;gap:16px;align-items:flex-end;margin-bottom:6px}
+.big{font:700 64px/.95 var(--serif);letter-spacing:-.03em}
+.wk{color:var(--mut);padding-bottom:6px;line-height:1.35}
+.heads{margin:18px 0 26px}
+.heads .rt{font:700 19px/1.5 var(--serif)}
+.article{font:400 17px/2 var(--serif);white-space:pre-wrap;word-break:break-word;max-width:34em}
+.article a{color:var(--blue);text-underline-offset:3px;word-break:break-all}
+.concept{margin-top:34px;padding:18px 18px 20px;background:var(--sun-soft);border-left:4px solid var(--sun);border-radius:0 12px 12px 0}
+.concept h3{margin:0 0 8px;font:700 17px var(--serif)}
+.concept .article{font-size:16px;line-height:1.9}
+.acts{display:flex;gap:16px;align-items:center;margin-top:34px;padding-top:16px;border-top:1px solid var(--line)}
+.del{color:var(--danger)}
+
+/* ---------- 입력 ---------- */
+.form h2{font:700 22px var(--serif);margin:0 0 4px}
+label{display:block;font-size:13px;color:var(--mut);margin:18px 0 4px}
+textarea.field{min-height:92px;resize:vertical;line-height:1.7}
+textarea.tall{min-height:280px}
+.field{margin-top:0}
+.btnrow{display:flex;gap:10px;margin-top:22px}
+.btnrow .btn{margin:0}
+.mut{color:var(--mut)}
+
+.public-nav{align-items:center;gap:12px}
+.public-heading{font:700 36px/1.2 var(--serif);margin:0 0 20px;letter-spacing:-.03em}
+.public-list{list-style:none;margin:0;padding:0}
+.public-list .row{color:inherit;text-decoration:none}
+.public-list .row:focus-visible{border-radius:4px}
+.public-list .day,.public-list .dm{display:block}
 </style>
-<nav><a href="../">아카이브 홈</a> · <a href="./">공개 목록</a></nav>
+<div class="wrap">
+<nav class="top public-nav" aria-label="아카이브"><span class="brand">아침 브레인 스태킹</span><a class="link" href="../">아카이브 홈</a></nav>
 <main>
-<h1>아침 브레인 스태킹</h1>
-<p id="status" role="status">브리핑을 불러오는 중…</p>
+<h1 class="public-heading">공개 브리핑</h1>
+<p class="empty" id="status" role="status">브리핑을 불러오는 중…</p>
 <div id="results"></div>
 </main>
+</div>
 <script type="module">
 const status = document.getElementById('status');
 const results = document.getElementById('results');
@@ -28,6 +118,12 @@ const add = (parent, tag, value) => {
   parent.append(element);
   return element;
 };
+function titleRow(parent, label, title, variant) {
+  const row = add(parent, 'div', '');
+  row.className = 'rt';
+  add(row, 'span', label).className = 'tag ' + variant;
+  add(row, 'span', title);
+}
 async function read(file) {
   const response = await fetch(file);
   if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -50,22 +146,43 @@ try {
     const issue = await read(date + '.json');
     document.title = date + ' · 아침 브레인 스태킹';
     const article = add(results, 'article', '');
-    add(article, 'h2', date);
-    add(article, 'h3', '시사 · ' + issue.cur);
-    add(article, 'h3', '경제 · ' + issue.eco);
-    writeText(add(article, 'p', ''), issue.body);
+    const back = add(article, 'a', '목록으로');
+    back.className = 'link back';
+    back.href = './';
+    add(article, 'h2', date).className = 'brand';
+    const heads = add(article, 'div', '');
+    heads.className = 'heads';
+    titleRow(heads, '시사', issue.cur, 'cur');
+    titleRow(heads, '경제', issue.eco, 'eco');
+    const body = add(article, 'p', '');
+    body.className = 'article';
+    writeText(body, issue.body);
     if (issue.con) {
-      add(article, 'h3', '오늘의 핵심 개념');
-      writeText(add(article, 'p', ''), issue.con);
+      const concept = add(article, 'section', '');
+      concept.className = 'concept';
+      add(concept, 'h3', '오늘의 핵심 개념');
+      const text = add(concept, 'div', '');
+      text.className = 'article';
+      writeText(text, issue.con);
     }
     status.remove();
   } else {
     const entries = await read('index.json');
     const list = add(results, 'ul', '');
+    list.className = 'public-list';
     for (const issue of entries.filter(item => validDate(item.date)).sort((a,b) => b.date.localeCompare(a.date))) {
       const item = add(list, 'li', '');
-      const link = add(item, 'a', issue.date + ' · ' + issue.cur + ' / ' + issue.eco);
+      const link = add(item, 'a', '');
+      link.className = 'row';
       link.href = '?date=' + issue.date;
+      const [year, month, day] = issue.date.split('-');
+      const time = add(link, 'time', '');
+      time.dateTime = issue.date;
+      add(time, 'span', day).className = 'day';
+      add(time, 'span', year + '년 ' + Number(month) + '월').className = 'dm';
+      const titles = add(link, 'div', '');
+      titleRow(titles, '시사', issue.cur, 'cur');
+      titleRow(titles, '경제', issue.eco, 'eco');
     }
     if (list.children.length) status.remove();
     else status.textContent = '공개된 브리핑이 아직 없습니다.';
