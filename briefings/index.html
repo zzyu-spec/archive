@@ -15,7 +15,11 @@
     const dark = selection === 'dark' || (selection !== 'light' && system.matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     const button = document.getElementById('themeToggle');
-    if (button) button.textContent = dark ? '라이트 모드' : '다크 모드';
+    if (button) {
+      const label = dark ? '라이트 모드로 바꾸기' : '다크 모드로 바꾸기';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
   }
   apply();
   system.addEventListener('change', apply);
@@ -31,7 +35,15 @@
 </script>
 <style>
 :root{color-scheme:light}
-.theme-toggle{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:7px 12px;min-height:44px;font-size:13px;white-space:nowrap;cursor:pointer}
+.theme-toggle{display:grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer}
+.theme-toggle svg{width:20px;height:20px}
+.theme-sun,:root[data-theme=dark] .theme-moon{display:none}
+:root[data-theme=dark] .theme-sun{display:block}
+.reader-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px;margin-bottom:20px}
+.briefing-search{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border:1px solid var(--line);border-radius:12px;min-height:44px;background:var(--paper);min-width:0}
+.briefing-search input{appearance:none;-webkit-appearance:none;width:100%;min-width:0;padding:7px 10px;border:0;background:none;color:var(--ink);font:inherit}
+.briefing-search button{min-height:42px;padding:0 10px;border:0;border-radius:0 12px 12px 0;background:none;color:var(--blue);font:inherit;cursor:pointer}
+
 
 :root{
   --bg:#eef3f6; --paper:#f9fbfc; --ink:#1b2a3a; --mut:#66788a; --line:#d5dee6;
@@ -144,9 +156,13 @@ textarea.tall{min-height:280px}
 }
 </style>
 <div class="wrap">
-<nav class="top public-nav" aria-label="아카이브"><span class="brand">모닝 브리핑</span><a class="link" href="../">홈</a><button type="button" class="theme-toggle" id="themeToggle">화면 모드</button></nav>
+<div class="reader-toolbar"><form class="briefing-search" role="search" action="./" method="get"><input id="briefingQuery" type="search" name="q" placeholder="브리핑 제목, 날짜 검색" aria-label="브리핑 제목, 날짜 검색"><button type="submit">검색</button></form><button type="button" class="theme-toggle" id="themeToggle" aria-label="화면 모드">
+  <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+  <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg>
+</button></div>
+<nav class="top public-nav" aria-label="아카이브"><a class="link" href="../">모닝 브리핑 홈</a></nav>
 <main>
-<h1 class="public-heading">공개 브리핑</h1>
+<h1 class="public-heading">지난 브리핑</h1>
 <p class="empty" id="status" role="status">브리핑을 불러오는 중…</p>
 <div id="results"></div>
 </main>
@@ -155,7 +171,10 @@ textarea.tall{min-height:280px}
 const status = document.getElementById('status');
 const results = document.getElementById('results');
 const validDate = date => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date);
-const date = new URLSearchParams(location.search).get('date');
+const params = new URLSearchParams(location.search);
+const date = params.get('date');
+const query = (params.get('q') || '').trim().toLowerCase();
+document.getElementById('briefingQuery').value = params.get('q') || '';
 const add = (parent, tag, value) => {
   const element = document.createElement(tag);
   element.textContent = value;
@@ -188,7 +207,8 @@ try {
   if (date !== null) {
     if (!validDate(date)) throw new Error('날짜 형식');
     const issue = await read(date + '.json');
-    document.title = date + ' · 모닝 브리핑';
+    document.title = date + ' 모닝 브리핑';
+    document.querySelector('.public-heading').textContent = '모닝 브리핑';
     const article = add(results, 'article', '');
     const back = add(article, 'a', '목록으로');
     back.className = 'link back';
@@ -200,7 +220,12 @@ try {
     titleRow(heads, '경제', issue.eco, 'eco');
     const body = add(article, 'p', '');
     body.className = 'article';
-    writeText(body, issue.body);
+    const cleaned = issue.body.split('\n').filter(line => {
+      const label = line.trim();
+      return !/^(?:아침\s*브레인\s*스태킹|모닝 브리핑)(?:$|\s+(?:공개 브리핑|\|\s*시사))/.test(label)
+        && !/^\d{4}[.-]\d{2}[.-]\d{2}\s+(?:[A-Z]{3}\b|[·|]\s*BRAIN STACKING)/i.test(label);
+    }).join('\n').replace(/아침\s*브레인\s*스태킹/g, '모닝 브리핑').replace(/\s*·\s*약\s*\d+\s*분/g, '').replace(/ · 재구성본/g, ' (재구성본)').trim();
+    writeText(body, cleaned);
     if (issue.con) {
       const concept = add(article, 'section', '');
       concept.className = 'concept';
@@ -214,7 +239,7 @@ try {
     const entries = await read('index.json');
     const list = add(results, 'ul', '');
     list.className = 'public-list';
-    for (const issue of entries.filter(item => validDate(item.date)).sort((a,b) => b.date.localeCompare(a.date))) {
+    for (const issue of entries.filter(item => validDate(item.date) && (!query || [item.date, item.date.replaceAll('-', '.'), item.cur, item.eco].some(value => String(value || '').toLowerCase().includes(query)))).sort((a,b) => b.date.localeCompare(a.date))) {
       const item = add(list, 'li', '');
       const link = add(item, 'a', '');
       link.className = 'row';
@@ -229,7 +254,7 @@ try {
       titleRow(titles, '경제', issue.eco, 'eco');
     }
     if (list.children.length) status.remove();
-    else status.textContent = '공개된 브리핑이 아직 없습니다.';
+    else status.textContent = query ? '검색 결과가 없습니다.' : '공개된 브리핑이 아직 없습니다.';
   }
 } catch {
   status.textContent = '브리핑을 불러오지 못했습니다.';
