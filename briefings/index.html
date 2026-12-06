@@ -56,7 +56,7 @@
   --blue:#8fb9e0; --blue-soft:#1f3042; --sun:#e8b94a; --sun-soft:#3a3320; --danger:#e58a7a; color-scheme:dark}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--sans);
+body{margin:0;word-break:keep-all;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--sans);
   padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .wrap{max-width:640px;margin:0 auto;padding:22px 20px 80px}
 button,input,textarea{font:inherit;color:inherit}
@@ -112,8 +112,8 @@ button,input,textarea{font:inherit;color:inherit}
 .wk{color:var(--mut);padding-bottom:6px;line-height:1.35}
 .heads{margin:18px 0 26px}
 .heads .rt{font:700 19px/1.5 var(--serif)}
-.article{font:400 17px/2 var(--serif);white-space:pre-wrap;word-break:break-word;max-width:34em}
-.article a{color:var(--blue);text-underline-offset:3px;word-break:break-all}
+.article{font:400 17px/2 var(--serif);white-space:pre-wrap;max-width:34em}
+.article a{color:var(--blue);text-underline-offset:3px}
 .concept{margin-top:34px;padding:18px 18px 20px;background:var(--sun-soft);border-left:4px solid var(--sun);border-radius:0 12px 12px 0}
 .concept h3{margin:0 0 8px;font:700 17px var(--serif)}
 .concept .article{font-size:16px;line-height:1.9}
