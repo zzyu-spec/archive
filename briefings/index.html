@@ -195,7 +195,9 @@ textarea.tall{min-height:280px}
 .language-label{display:block;font-size:12px;font-weight:700;color:var(--blue)}
 .english-explanation{padding-inline:2px}
 .term-button{display:inline;padding:0 .1em;border:0;border-radius:3px;font:inherit;font-size:.94em;background:var(--blue-soft);color:var(--blue);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:.18em;cursor:pointer}
-#termDialog{max-width:min(26rem,calc(100% - 32px));border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--paper);color:var(--ink)}
+#termDialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:transparent;color:var(--ink);overflow:hidden}
+#termDialog[open]{display:grid;place-items:center}
+.term-panel{width:min(26rem,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--paper)}
 #termDialog::backdrop{background:rgba(7,15,23,.58)}
 #termDialog h2{font-size:16px;margin:0}
 #termDialog p{font-size:15px;margin:8px 0 12px}
@@ -222,7 +224,7 @@ textarea.tall{min-height:280px}
 <h1 class="public-heading">지난 브리핑</h1>
 <p class="empty" id="status" role="status">브리핑을 불러오는 중…</p>
 <div id="results"></div>
-<dialog id="termDialog" aria-labelledby="termTitle"><h2 id="termTitle"></h2><p id="termDefinition"></p><form method="dialog"><button autofocus>닫기</button></form></dialog>
+<dialog id="termDialog" aria-labelledby="termTitle"><div class="term-panel"><h2 id="termTitle"></h2><p id="termDefinition"></p><form method="dialog"><button autofocus>닫기</button></form></div></dialog>
 </main>
 </div>
 <script type="module">
@@ -256,15 +258,8 @@ const glossary = new Map();
 const termDialog = document.getElementById('termDialog');
 const termTitle = document.getElementById('termTitle');
 const termDefinition = document.getElementById('termDefinition');
-function isBackdrop(event) {
-  const bounds = termDialog.getBoundingClientRect();
-  return event.target === termDialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom);
-}
-let pressedBackdrop = false;
-termDialog.addEventListener('pointerdown', event => { pressedBackdrop = isBackdrop(event); });
 termDialog.addEventListener('click', event => {
-  if (pressedBackdrop && isBackdrop(event)) termDialog.close();
-  pressedBackdrop = false;
+  if (event.target === termDialog) termDialog.close();
 });
 function appendNumbers(parent, text) {
   const pattern = /[+−-]?\d+(?:,\d{3})*(?:\.\d+)?(?:%p?|[ \t]?(?:퍼센트포인트|포인트|억\s*원|만\s*원|천\s*원|개|명|건|원|척|대|곳|가구|년|월|일|개월|배))?/g;
