@@ -166,7 +166,8 @@ textarea.tall{min-height:280px}
 .reader-copy img{display:block;width:auto;max-width:100%;height:auto;border-radius:10px}
 .reader-copy figcaption{margin:.4em 0;color:var(--mut);font-size:.9em;font-weight:600}
 .source-list{margin:1em 0;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--paper);font-size:12px;line-height:1.55}
-.reader-copy .source-list h4{margin:0 0 4px;font-size:13px;line-height:1.4}
+.source-list summary{width:fit-content;color:var(--blue);font-size:13px;font-weight:600;line-height:1.4;cursor:pointer}
+.source-list[open] summary{margin-bottom:8px}
 .reader-copy .source-list p{margin:0 0 5px}
 .reader-copy .source-list p:last-child{margin-bottom:0}
 .table-frame{overflow-x:auto;margin:1em 0;border:1px solid var(--line);border-radius:10px}
@@ -514,10 +515,10 @@ function renderBody(parent, text) {
       paragraph = null;
       continue;
     }
-    if (/^출처\s*$/.test(heading)) {
-      section = add(parent, 'section', '');
+    if (/^출처(?:\s*및\s*공식 자료)?\s*$/.test(heading)) {
+      section = add(parent, 'details', '');
       section.className = 'source-list';
-      add(section, 'h4', '출처');
+      add(section, 'summary', '출처 보기');
       paragraph = null;
       continue;
     }
