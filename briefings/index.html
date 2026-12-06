@@ -202,6 +202,7 @@ textarea.tall{min-height:280px}
 #termDialog button{border:1px solid var(--line);border-radius:7px;font-size:13px;min-height:32px;padding:3px 9px;background:var(--blue-soft);color:var(--ink);cursor:pointer}
 .concept dt{font-weight:700}
 .concept dd{margin:0 0 10px}
+.number-token{white-space:nowrap;overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums}
 </style>
 <div class="wrap">
 <div class="reader-toolbar"><form class="briefing-search" role="search" action="./" method="get"><input id="briefingQuery" type="search" name="q" placeholder="키워드 검색" aria-label="키워드 검색"><button type="submit">검색</button></form><button type="button" class="theme-toggle" id="themeToggle" aria-label="화면 모드">
@@ -257,16 +258,26 @@ termDialog.addEventListener('click', event => {
   if (pressedBackdrop && isBackdrop(event)) termDialog.close();
   pressedBackdrop = false;
 });
+function appendNumbers(parent, text) {
+  const pattern = /[+−-]?\d+(?:,\d{3})*(?:\.\d+)?(?:%p?|[ \t]?(?:퍼센트포인트|포인트|억\s*원|만\s*원|천\s*원|개|명|건|원|척|대|곳|가구|년|월|일|개월|배))?/g;
+  let offset = 0;
+  for (const match of text.matchAll(pattern)) {
+    parent.append(text.slice(offset, match.index));
+    add(parent, 'span', match[0]).className = 'number-token';
+    offset = match.index + match[0].length;
+  }
+  parent.append(text.slice(offset));
+}
 function appendWords(parent, text) {
   const names = [...glossary.keys()].sort((a,b) => b.length - a.length);
   if (!names.length) {
-    parent.append(text);
+    appendNumbers(parent, text);
     return;
   }
   const pattern = new RegExp(names.map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
   let start = 0;
   for (const match of text.matchAll(pattern)) {
-    parent.append(text.slice(start, match.index));
+    appendNumbers(parent, text.slice(start, match.index));
     const button = add(parent, 'button', match[0]);
     button.type = 'button';
     button.className = 'term-button';
@@ -278,7 +289,7 @@ function appendWords(parent, text) {
     });
     start = match.index + match[0].length;
   }
-  parent.append(text.slice(start));
+  appendNumbers(parent, text.slice(start));
 }
 function writeText(parent, text) {
   const tokens = /\[([^\]\n]+)\]\((https?:\/\/[^\s<>]+?)\)(?=\s|$|[.,。])|\*\*([^*\n]+)\*\*|(https?:\/\/[^\s<>\[\]]+)/g;
@@ -345,7 +356,7 @@ function writeChart(parent, title, headers, rows) {
     bar.style.left = (signed ? (value < 0 ? 50 - width : 50) : 0) + '%';
     const unit = headers[1];
     const separator = /^(?:개|명|건|원|척|대|곳|가구|%|%p)$/.test(unit) ? '' : ' ';
-    add(row, 'span', rows[index][1].replace(/^-/, '−') + separator + unit);
+    add(row, 'span', rows[index][1].replace(/^-/, '−') + separator + unit).className = 'number-token';
   });
   return true;
 }
