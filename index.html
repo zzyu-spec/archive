@@ -49,7 +49,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--sans);
   padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .wrap{max-width:640px;margin:0 auto;padding:22px 20px 80px}
-button,input,textarea{font:inherit;color:inherit}
+button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .hide{display:none!important}
 
@@ -82,11 +82,9 @@ button,input,textarea{font:inherit;color:inherit}
 .link{background:none;border:0;color:var(--mut);cursor:pointer;padding:6px 2px;font-size:14px}
 
 /* ---------- 목록 ---------- */
-.tools{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:10px;margin-bottom:8px}
+.tools{margin-bottom:8px}
 .search{appearance:none;-webkit-appearance:none;display:block;width:100%;min-width:0;border:0;border-bottom:1.5px solid var(--line);background:transparent;padding:10px 2px;border-radius:0}
 .search:focus{outline:none;border-color:var(--blue)}
-.add{border:0;background:var(--blue);color:#fff;border-radius:999px;padding:9px 18px;font-weight:600;cursor:pointer;white-space:nowrap}
-:root[data-theme=dark] .add{color:#0f1a24}
 .row{display:grid;grid-template-columns:64px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .row:hover .rt{color:var(--blue)}
 .day{font:700 38px/1 var(--serif);letter-spacing:-.02em}
@@ -109,26 +107,16 @@ button,input,textarea{font:inherit;color:inherit}
 .concept{margin-top:34px;padding:18px 18px 20px;background:var(--sun-soft);border-left:4px solid var(--sun);border-radius:0 12px 12px 0}
 .concept h3{margin:0 0 8px;font:700 17px var(--serif)}
 .concept .article{font-size:16px;line-height:1.9}
-.acts{display:flex;gap:16px;align-items:center;margin-top:34px;padding-top:16px;border-top:1px solid var(--line)}
-.del{color:var(--danger)}
 
 /* ---------- 입력 ---------- */
-.form h2{font:700 22px var(--serif);margin:0 0 4px}
 label{display:block;font-size:13px;color:var(--mut);margin:18px 0 4px}
-textarea.field{min-height:92px;resize:vertical;line-height:1.7}
-textarea.tall{min-height:280px}
 .field{margin-top:0}
-.btnrow{display:flex;gap:10px;margin-top:22px}
-.btnrow .btn{margin:0}
-.mut{color:var(--mut)}
 
 @media (max-width:600px), (max-height:650px){
   .wrap{padding:12px max(16px,env(safe-area-inset-right)) 20px max(16px,env(safe-area-inset-left))}
   .top{gap:8px;margin-bottom:12px}
   .brand{font-size:18px}
   .link{flex-shrink:0}
-  .tools{gap:8px}
-  .add{padding-inline:12px;min-height:44px}
   .row{grid-template-columns:52px minmax(0,1fr);gap:10px;padding:12px 0}
   .rt,.article{overflow-wrap:anywhere}
   .day{font-size:32px}
@@ -191,7 +179,7 @@ textarea.tall{min-height:280px}
     <div class="sun" aria-hidden="true"></div>
     <p class="today" id="todayText"></p>
     <h1>내 기록</h1>
-    <p class="lede">시사 한 건, 경제 한 건. 아침마다 읽은 브리핑을 날짜별로 쌓아 둡니다.</p>
+    <p class="lede">로그인하면 이전에 저장한 브리핑을 볼 수 있습니다.</p>
     <div class="btns">
       <button class="btn main" id="googleBtn">Google로 로그인</button>
       <div class="divider">또는 이메일로</div>
@@ -211,24 +199,8 @@ textarea.tall{min-height:280px}
     <section id="listView">
       <div class="tools">
         <input class="search" id="q" type="search" placeholder="제목, 본문, 개념 검색" aria-label="검색">
-        <button class="add" id="newBtn">새 브리핑</button>
       </div>
       <div id="list"></div>
-    </section>
-
-    <section id="formView" class="form hide">
-      <h2 id="formTitle">새 브리핑</h2>
-      <label for="fDate">날짜</label><input class="field" id="fDate" type="date">
-      <label for="fCur">시사 제목</label><input class="field" id="fCur">
-      <label for="fEco">경제 제목</label><input class="field" id="fEco">
-      <label for="fBody">브리핑 전문 (그대로 붙여넣기, 링크는 자동으로 연결돼요)</label>
-      <textarea class="field tall" id="fBody"></textarea>
-      <label for="fCon">오늘의 핵심 개념</label>
-      <textarea class="field" id="fCon"></textarea>
-      <div class="btnrow">
-        <button class="btn main" id="saveBtn">저장</button>
-        <button class="btn" id="cancelBtn">취소</button>
-      </div>
     </section>
 
     <section id="detailView" class="hide">
@@ -237,11 +209,6 @@ textarea.tall{min-height:280px}
       <div class="heads" id="dHeads"></div>
       <div class="article" id="dBody"></div>
       <div class="concept hide" id="dConBox"><h3>오늘의 핵심 개념</h3><div class="article" id="dCon"></div></div>
-      <div class="acts">
-        <button class="link" id="editBtn">수정</button>
-        <button class="link del" id="delBtn">삭제</button>
-        <span class="mut hide" id="delAsk">정말 삭제할까요? <button class="link del" id="delYes">삭제 확인</button></span>
-      </div>
     </section>
   </div>
   </details>
@@ -287,7 +254,7 @@ try {
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot }
+import { getFirestore, collection, onSnapshot }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -304,9 +271,9 @@ const auth = getAuth(app);
 const db = getFirestore(app, "archive");
 const $ = id => document.getElementById(id);
 const WK = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
-let items = [], cur = null, uid = null, unsub = null;
+let items = [], unsub = null;
 
-const show = v => ["listView","formView","detailView"].forEach(x => $(x).classList.toggle("hide", x !== v));
+const show = v => ["listView","detailView"].forEach(x => $(x).classList.toggle("hide", x !== v));
 const parts = d => { const [y,m,dd] = (d||"").split("-"); return { y, m: +m, d: dd, w: WK[new Date(d + "T00:00:00").getDay()] }; };
 const kst = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 
@@ -339,11 +306,10 @@ $("logoutBtn").onclick = () => signOut(auth);
 
 onAuthStateChanged(auth, user => {
   if (unsub) { unsub(); unsub = null; }
-  items = []; cur = null;
-  if (!user) { uid = null; $("authView").classList.remove("hide"); $("appView").classList.add("hide"); return; }
-  uid = user.uid;
+  items = [];
+  if (!user) { $("authView").classList.remove("hide"); $("appView").classList.add("hide"); return; }
   $("authView").classList.add("hide"); $("appView").classList.remove("hide"); show("listView");
-  unsub = onSnapshot(collection(db, "users", uid, "briefings"),
+  unsub = onSnapshot(collection(db, "users", user.uid, "briefings"),
     snap => { items = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); },
     err => { $("list").innerHTML = ""; const p = document.createElement("p"); p.className = "empty"; p.textContent = "불러오지 못했어요 (" + err.code + "). Firestore 규칙을 확인해 주세요."; $("list").appendChild(p); });
 });
@@ -356,7 +322,7 @@ function render() {
   const box = $("list"); box.textContent = "";
   if (!list.length) {
     const p = document.createElement("p"); p.className = "empty";
-    p.textContent = items.length ? "검색 결과가 없어요." : "아직 기록이 없어요. 새 브리핑으로 첫 아침을 남겨 보세요.";
+    p.textContent = items.length ? "검색 결과가 없어요." : "저장된 내 기록이 없습니다.";
     box.appendChild(p); return;
   }
   list.forEach(x => {
@@ -377,7 +343,7 @@ function render() {
 
 // ---- 상세 ----
 function openDetail(id) {
-  cur = items.find(x => x.id === id); if (!cur) return;
+  const cur = items.find(x => x.id === id); if (!cur) return;
   const p = parts(cur.date);
   $("dDay").textContent = p.m + "." + p.d;
   $("dWk").textContent = p.y + "년\n" + p.w; $("dWk").style.whiteSpace = "pre-line";
@@ -387,40 +353,11 @@ function openDetail(id) {
   linkify($("dBody"), cur.body || "");
   $("dConBox").classList.toggle("hide", !cur.con);
   linkify($("dCon"), cur.con || "");
-  $("delAsk").classList.add("hide");
   show("detailView"); window.scrollTo(0, 0);
 }
 
-// ---- 입력 ----
-function openForm(it) {
-  cur = it || null;
-  $("formTitle").textContent = it ? "브리핑 수정" : "새 브리핑";
-  $("fDate").value = it ? it.date : kst();
-  $("fCur").value = it?.cur || ""; $("fEco").value = it?.eco || "";
-  $("fBody").value = it?.body || ""; $("fCon").value = it?.con || "";
-  show("formView"); window.scrollTo(0, 0);
-}
-
-$("newBtn").onclick = () => openForm(null);
-$("cancelBtn").onclick = () => show(cur ? "detailView" : "listView");
 $("backBtn").onclick = () => show("listView");
 $("q").oninput = render;
-$("editBtn").onclick = () => openForm(cur);
-$("delBtn").onclick = () => $("delAsk").classList.remove("hide");
-$("delYes").onclick = async () => {
-  await deleteDoc(doc(db, "users", uid, "briefings", cur.id)); cur = null; show("listView");
-};
-$("saveBtn").onclick = async () => {
-  const date = $("fDate").value;
-  if (!date) return alert("날짜를 입력해 주세요.");
-  if (!$("fBody").value.trim()) return alert("브리핑 전문을 붙여넣어 주세요.");
-  if (items.some(x => x.id === date) && (!cur || cur.id !== date) && !confirm(date + " 기록이 이미 있어요. 덮어쓸까요?")) return;
-  const data = { date, cur: $("fCur").value.trim(), eco: $("fEco").value.trim(), body: $("fBody").value, con: $("fCon").value, updated: Date.now() };
-  try {
-    await setDoc(doc(db, "users", uid, "briefings", date), data);
-    cur = { id: date, ...data }; items = items.filter(x => x.id !== date).concat([cur]); openDetail(date);
-  } catch (e) { alert("저장하지 못했어요: " + e.code); }
-};
 </script>
 </body>
 </html>
