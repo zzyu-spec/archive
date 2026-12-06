@@ -180,6 +180,28 @@ textarea.tall{min-height:280px}
 .chart-track.signed::after{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;border-left:1px solid var(--mut)}
 .chart-bar{position:absolute;height:100%;border-radius:3px;background:var(--blue)}
 .chart-bar.negative{background:var(--danger)}
+
+.reader-copy{font-size:14.5px;line-height:1.75}
+.reader-copy h3{font-size:clamp(18px,4.4vw,23px)}
+.reader-copy h4{font-size:16.5px}
+.quick-read,.english-card{padding:12px 14px;margin:14px 0 18px;border-radius:12px}
+.quick-read{background:var(--blue-soft);border:1px solid var(--line)}
+.quick-read h3{font-size:15px;margin:0 0 5px;color:var(--blue)}
+.quick-read p{font-size:14.5px;line-height:1.65;margin:0}
+.english-card{background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--blue)}
+.english-card h4{margin:0 0 8px;color:var(--blue)}
+.english-original{background:var(--blue-soft);border-radius:8px;padding:8px 10px}
+.english-original [lang=en]{font-weight:600}
+.language-label{display:block;font-size:12px;font-weight:700;color:var(--blue)}
+.english-explanation{padding-inline:2px}
+.term-button{display:inline;padding:0 .1em;border:0;border-radius:3px;font:inherit;background:var(--blue-soft);color:var(--blue);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:.18em;cursor:pointer}
+#termDialog{max-width:min(26rem,calc(100% - 32px));border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--paper);color:var(--ink)}
+#termDialog::backdrop{background:rgba(7,15,23,.58)}
+#termDialog h2{font-size:18px;margin:0}
+#termDialog p{font-size:15px;margin:8px 0 12px}
+#termDialog button{border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--blue-soft);color:var(--ink);cursor:pointer}
+.concept dt{font-weight:700}
+.concept dd{margin:0 0 10px}
 </style>
 <div class="wrap">
 <div class="reader-toolbar"><form class="briefing-search" role="search" action="./" method="get"><input id="briefingQuery" type="search" name="q" placeholder="키워드 검색" aria-label="키워드 검색"><button type="submit">검색</button></form><button type="button" class="theme-toggle" id="themeToggle" aria-label="화면 모드">
@@ -191,6 +213,7 @@ textarea.tall{min-height:280px}
 <h1 class="public-heading">지난 브리핑</h1>
 <p class="empty" id="status" role="status">브리핑을 불러오는 중…</p>
 <div id="results"></div>
+<dialog id="termDialog" aria-labelledby="termTitle"><h2 id="termTitle"></h2><p id="termDefinition"></p><form method="dialog"><button autofocus>닫기</button></form></dialog>
 </main>
 </div>
 <script type="module">
@@ -220,11 +243,38 @@ async function read(file) {
   if (!response.ok) throw new Error('HTTP ' + response.status);
   return response.json();
 }
+const glossary = new Map();
+const termDialog = document.getElementById('termDialog');
+const termTitle = document.getElementById('termTitle');
+const termDefinition = document.getElementById('termDefinition');
+function appendWords(parent, text) {
+  const names = [...glossary.keys()].sort((a,b) => b.length - a.length);
+  if (!names.length) {
+    parent.append(text);
+    return;
+  }
+  const pattern = new RegExp(names.map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+  let start = 0;
+  for (const match of text.matchAll(pattern)) {
+    parent.append(text.slice(start, match.index));
+    const button = add(parent, 'button', match[0]);
+    button.type = 'button';
+    button.className = 'term-button';
+    button.setAttribute('aria-label', match[0] + ' 뜻 보기');
+    button.addEventListener('click', () => {
+      termTitle.textContent = match[0];
+      termDefinition.textContent = glossary.get(match[0]);
+      termDialog.showModal();
+    });
+    start = match.index + match[0].length;
+  }
+  parent.append(text.slice(start));
+}
 function writeText(parent, text) {
   const tokens = /\[([^\]\n]+)\]\((https?:\/\/[^\s<>]+?)\)(?=\s|$|[.,。])|\*\*([^*\n]+)\*\*|(https?:\/\/[^\s<>\[\]]+)/g;
   let offset = 0;
   for (const match of text.matchAll(tokens)) {
-    parent.append(text.slice(offset, match.index));
+    appendWords(parent, text.slice(offset, match.index));
     if (match[3]) {
       writeText(add(parent, 'strong', ''), match[3]);
     } else {
@@ -241,7 +291,7 @@ function writeText(parent, text) {
     }
     offset = match.index + match[0].length;
   }
-  parent.append(text.slice(offset));
+  appendWords(parent, text.slice(offset));
 }
 const cells = line => line.trim().replace(/^\||\|$/g, '').split('|').map(cell => cell.trim());
 const tableRule = line => /^\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?$/.test(line || '');
@@ -329,6 +379,26 @@ function renderBody(parent, text) {
     }
     const marked = line.match(/^(#{1,6})\s+(.+)$/);
     const heading = (marked?.[2] || line).replace(/^\*\*(.*?)\*\*$/, '$1');
+    if (/^(?:영어 기사 학습|영문 원문 읽기|국제 뉴스 영어|오늘의 영어)$/.test(heading)) {
+      section = add(parent, 'section', '');
+      section.className = 'english-card';
+      add(section, 'h4', heading);
+      paragraph = null;
+      continue;
+    }
+    if (section.className === 'english-card' && /^(?:>\s*|(?:영문 제목|영문 인용|발음·끊어 읽기|한국어 풀이|핵심 표현)\s*[·:])/.test(line)) {
+      const english = /^(?:>|영문 제목|영문 인용|발음·끊어 읽기)/.test(line);
+      const entry = add(section, 'p', '');
+      entry.className = english ? 'english-original' : 'english-explanation';
+      const value = line.replace(/^>\s*/, '');
+      const labelled = value.match(/^(영문 제목|영문 인용|발음·끊어 읽기|한국어 풀이|핵심 표현)\s*[·:]\s*(.*)$/);
+      if (labelled) add(entry, 'span', labelled[1]).className = 'language-label';
+      const phrase = add(entry, 'span', '');
+      if (english) phrase.lang = 'en';
+      writeText(phrase, labelled?.[2] || value);
+      paragraph = null;
+      continue;
+    }
     if (/^출처\s*$/.test(heading)) {
       section = add(parent, 'section', '');
       section.className = 'source-list';
@@ -355,6 +425,10 @@ try {
     const issue = await read(date + '.json');
     document.title = date + ' 모닝 브리핑';
     document.querySelector('.public-heading').textContent = '모닝 브리핑';
+    for (const line of (issue.con || '').split('\n')) {
+      const term = line.trim().match(/^(.+?)\s+—\s+(.+)$/);
+      if (term) glossary.set(term[1], term[2]);
+    }
     const article = add(results, 'article', '');
     const back = add(article, 'a', '목록으로');
     back.className = 'link back';
@@ -364,6 +438,12 @@ try {
     heads.className = 'heads';
     titleRow(heads, '시사', issue.cur, 'cur');
     titleRow(heads, '경제', issue.eco, 'eco');
+    if (issue.quick) {
+      const overview = add(article, 'section', '');
+      overview.className = 'quick-read';
+      add(overview, 'h3', '먼저 읽는 요약');
+      writeText(add(overview, 'p', ''), issue.quick);
+    }
     const body = add(article, 'div', '');
     body.className = 'reader-copy';
     const cleaned = issue.body.split('\n').filter(line => {
@@ -378,7 +458,13 @@ try {
       add(concept, 'h3', '오늘의 핵심 개념');
       const text = add(concept, 'div', '');
       text.className = 'reader-copy';
-      renderBody(text, issue.con);
+      if (glossary.size) {
+        const list = add(text, 'dl', '');
+        for (const [term, definition] of glossary) {
+          add(list, 'dt', term);
+          add(list, 'dd', definition);
+        }
+      } else renderBody(text, issue.con);
     }
     status.remove();
   } else {
