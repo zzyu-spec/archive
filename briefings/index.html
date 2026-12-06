@@ -195,22 +195,12 @@ textarea.tall{min-height:280px}
 .language-label{display:block;font-size:12px;font-weight:700;color:var(--blue)}
 .english-explanation{padding-inline:2px}
 .term-button{display:inline;padding:0 .1em;border:0;border-radius:3px;font:inherit;font-size:.94em;background:var(--blue-soft);color:var(--blue);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:.18em;cursor:pointer}
-#termDialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:transparent;color:var(--ink);overflow:hidden}
-#termDialog[open]{display:grid;place-items:center}
-.term-panel{width:min(26rem,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--paper)}
-#termDialog::backdrop{background:rgba(7,15,23,.58)}
-#termDialog h2{font-size:16px;margin:0}
-#termDialog p{font-size:15px;margin:8px 0 12px}
-#termDialog button{appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;border:1px solid var(--line);border-radius:7px;font-size:13px;min-height:32px;padding:3px 9px;background:transparent;color:var(--ink);cursor:pointer}
 .concept dt{font-weight:700}
 .concept dd{margin:0 0 10px}
 .number-token{white-space:nowrap;overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums}
 .reader-copy .reading-subhead{margin:1.5em 0 .65em;padding:8px 11px;border-left:3px solid var(--blue);border-radius:0 8px 8px 0;background:var(--blue-soft);font-size:16px;font-weight:600;line-height:1.5}
 .reader-copy .short-answer{margin:.55em 0 1em;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
 .short-answer .answer-label{display:block;color:var(--blue);font-size:12px;font-weight:700;line-height:1.4;margin-bottom:3px}
-#termTitle:focus{outline:none}
-#termDialog button:focus-visible{outline:2px solid var(--mut);outline-offset:2px}
-#termDialog button:hover{background:var(--bg)}
 .reader-copy .english-hint{font-size:12px;color:var(--mut);margin:0 0 8px}
 .english-original .term-button{font-size:1em;background:none;font-weight:inherit}
 .quick-read p+p{margin-top:7px}
@@ -220,6 +210,14 @@ textarea.tall{min-height:280px}
 .quick-read-label.economy{color:#78590e}
 :root[data-theme=dark] .quick-read-label.economy{color:var(--sun)}
 .quick-read-row>p{border-inline-start:1px solid var(--mut);padding-inline-start:9px;min-width:0}
+.term-note{position:fixed;z-index:20;display:flex;border:1px solid var(--blue);border-radius:10px;background:var(--paper);color:var(--ink);box-shadow:0 5px 16px #0003;font-size:13px;line-height:1.55}
+.term-note[hidden]{display:none}
+.term-note-content{padding:8px 11px;overflow:auto;overflow-wrap:anywhere}
+.term-note-content strong{color:var(--blue);font-size:13px}
+.term-note-content p{margin:2px 0 0}
+.term-note::after{content:'';position:absolute;left:calc(var(--term-pin) - 1px);width:2px;height:11px;background:var(--blue);pointer-events:none}
+.term-note[data-side=above]::after{top:100%}
+.term-note[data-side=below]::after{bottom:100%}
 </style>
 <div class="wrap">
 <div class="reader-toolbar"><form class="briefing-search" role="search" action="./" method="get"><input id="briefingQuery" type="search" name="q" placeholder="키워드 검색" aria-label="키워드 검색"><button type="submit">검색</button></form><button type="button" class="theme-toggle" id="themeToggle" aria-label="화면 모드">
@@ -231,7 +229,7 @@ textarea.tall{min-height:280px}
 <h1 class="public-heading">지난 브리핑</h1>
 <p class="empty" id="status" role="status">브리핑을 불러오는 중…</p>
 <div id="results"></div>
-<dialog id="termDialog" aria-labelledby="termTitle"><div class="term-panel"><h2 id="termTitle" tabindex="-1" autofocus></h2><p id="termDefinition"></p><form method="dialog"><button>닫기</button></form></div></dialog>
+<aside id="termNote" class="term-note" hidden aria-live="polite" aria-atomic="true"><div class="term-note-content"><strong id="termTitle"></strong><p id="termDefinition"></p></div></aside>
 </main>
 </div>
 <script type="module">
@@ -262,12 +260,81 @@ async function read(file, options) {
   return response.json();
 }
 const glossary = new Map();
-const termDialog = document.getElementById('termDialog');
+const termNote = document.getElementById('termNote');
 const termTitle = document.getElementById('termTitle');
 const termDefinition = document.getElementById('termDefinition');
-termDialog.addEventListener('click', event => {
-  if (event.target === termDialog) termDialog.close();
+let activeTerm = null;
+
+function hideTerm() {
+  if (!activeTerm) return;
+  activeTerm.setAttribute('aria-expanded', 'false');
+  activeTerm.removeAttribute('aria-describedby');
+  activeTerm = null;
+  termNote.hidden = true;
+}
+
+function positionTerm() {
+  if (!activeTerm) return;
+  const anchor = activeTerm.getBoundingClientRect();
+  const viewport = window.visualViewport;
+  const leftEdge = viewport?.offsetLeft || 0;
+  const topEdge = viewport?.offsetTop || 0;
+  const width = viewport?.width || document.documentElement.clientWidth;
+  const height = viewport?.height || document.documentElement.clientHeight;
+  const rightEdge = leftEdge + width;
+  const bottomEdge = topEdge + height;
+  if (anchor.bottom <= topEdge || anchor.top >= bottomEdge || anchor.right <= leftEdge || anchor.left >= rightEdge) {
+    hideTerm();
+    return;
+  }
+  const inset = 10;
+  const gap = 11;
+  const above = anchor.top - topEdge - inset - gap;
+  const below = bottomEdge - anchor.bottom - inset - gap;
+  termNote.style.width = Math.min(288, width - inset * 2) + 'px';
+  termNote.style.maxHeight = Math.max(0, Math.max(above, below)) + 'px';
+  const size = termNote.getBoundingClientRect();
+  const putAbove = above >= size.height || above >= below;
+  const anchorCenter = (anchor.left + anchor.right) / 2;
+  const left = Math.max(leftEdge + inset, Math.min(anchorCenter - size.width / 2, rightEdge - size.width - inset));
+  termNote.style.left = left + 'px';
+  termNote.style.top = (putAbove ? anchor.top - size.height - gap : anchor.bottom + gap) + 'px';
+  termNote.style.setProperty('--term-pin', Math.max(11, Math.min(anchorCenter - left, size.width - 11)) + 'px');
+  termNote.dataset.side = putAbove ? 'above' : 'below';
+}
+
+function addTermButton(parent, label, definition) {
+  const button = add(parent, 'button', label);
+  button.type = 'button';
+  button.className = 'term-button';
+  button.setAttribute('aria-label', label + ' 뜻 보기');
+  button.setAttribute('aria-controls', 'termNote');
+  button.setAttribute('aria-expanded', 'false');
+  button.addEventListener('click', () => {
+    const wasOpen = activeTerm === button;
+    hideTerm();
+    if (wasOpen) return;
+    activeTerm = button;
+    button.setAttribute('aria-expanded', 'true');
+    button.setAttribute('aria-describedby', 'termDefinition');
+    termNote.hidden = false;
+    termTitle.textContent = label;
+    termDefinition.textContent = definition;
+    positionTerm();
+  });
+}
+
+document.addEventListener('click', event => {
+  if (activeTerm && !activeTerm.contains(event.target) && !termNote.contains(event.target)) hideTerm();
 });
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') hideTerm();
+});
+window.addEventListener('scroll', positionTerm, {capture:true, passive:true});
+window.addEventListener('resize', positionTerm);
+window.visualViewport?.addEventListener('resize', positionTerm);
+window.visualViewport?.addEventListener('scroll', positionTerm);
+
 function appendNumbers(parent, text) {
   const pattern = /[+−-]?\d+(?:,\d{3})*(?:\.\d+)?(?:%p?|[ \t]?(?:퍼센트포인트|포인트|억\s*원|만\s*원|천\s*원|개|명|건|원|척|대|곳|가구|년|월|일|개월|배))?/g;
   let offset = 0;
@@ -288,16 +355,7 @@ function appendWords(parent, text) {
   let start = 0;
   for (const match of text.matchAll(pattern)) {
     appendNumbers(parent, text.slice(start, match.index));
-    const button = add(parent, 'button', match[0]);
-    button.type = 'button';
-    button.className = 'term-button';
-    button.setAttribute('aria-label', match[0] + ' 뜻 보기');
-    button.addEventListener('click', () => {
-      termTitle.textContent = match[0];
-      termDefinition.textContent = glossary.get(match[0]);
-      termDialog.showModal();
-      termTitle.focus({preventScroll:true});
-    });
+    addTermButton(parent, match[0], glossary.get(match[0]));
     start = match.index + match[0].length;
   }
   appendNumbers(parent, text.slice(start));
@@ -314,16 +372,7 @@ function writeEnglish(parent, text) {
   let offset = 0;
   for (const match of text.matchAll(matches)) {
     appendNumbers(parent, text.slice(offset, match.index));
-    const word = add(parent, 'button', match[0]);
-    word.type = 'button';
-    word.className = 'term-button';
-    word.setAttribute('aria-label', match[0] + ' 뜻 보기');
-    word.addEventListener('click', () => {
-      termTitle.textContent = match[0];
-      termDefinition.textContent = englishTerms[match[0].toLowerCase()];
-      termDialog.showModal();
-      termTitle.focus({preventScroll:true});
-    });
+    addTermButton(parent, match[0], englishTerms[match[0].toLowerCase()]);
     offset = match.index + match[0].length;
   }
   appendNumbers(parent, text.slice(offset));
