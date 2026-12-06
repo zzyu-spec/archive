@@ -55,8 +55,8 @@ button,input,textarea{font:inherit;color:inherit}
 .link{background:none;border:0;color:var(--mut);cursor:pointer;padding:6px 2px;font-size:14px}
 
 /* ---------- 목록 ---------- */
-.tools{display:flex;gap:10px;margin-bottom:8px}
-.search{flex:1;border:0;border-bottom:1.5px solid var(--line);background:transparent;padding:10px 2px;border-radius:0}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:10px;margin-bottom:8px}
+.search{appearance:none;-webkit-appearance:none;display:block;width:100%;min-width:0;border:0;border-bottom:1.5px solid var(--line);background:transparent;padding:10px 2px;border-radius:0}
 .search:focus{outline:none;border-color:var(--blue)}
 .add{border:0;background:var(--blue);color:#fff;border-radius:999px;padding:9px 18px;font-weight:600;cursor:pointer;white-space:nowrap}
 @media (prefers-color-scheme:dark){.add{color:#0f1a24}}
@@ -100,7 +100,8 @@ textarea.tall{min-height:280px}
   .top{gap:8px;margin-bottom:12px}
   .brand{font-size:18px}
   .link{flex-shrink:0}
-  .search{min-width:0}
+  .tools{gap:8px}
+  .add{padding-inline:12px;min-height:44px}
   .row{grid-template-columns:52px minmax(0,1fr);gap:10px;padding:12px 0}
   .rt,.article{overflow-wrap:anywhere}
   .day{font-size:32px}
