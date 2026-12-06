@@ -210,6 +210,7 @@ textarea.tall{min-height:280px}
 #termDialog button:hover{background:var(--bg)}
 .reader-copy .english-hint{font-size:12px;color:var(--mut);margin:0 0 8px}
 .english-original .term-button{font-size:1em;background:none;font-weight:inherit}
+.quick-read p+p{margin-top:7px}
 </style>
 <div class="wrap">
 <div class="reader-toolbar"><form class="briefing-search" role="search" action="./" method="get"><input id="briefingQuery" type="search" name="q" placeholder="키워드 검색" aria-label="키워드 검색"><button type="submit">검색</button></form><button type="button" class="theme-toggle" id="themeToggle" aria-label="화면 모드">
@@ -518,7 +519,9 @@ try {
       const overview = add(article, 'section', '');
       overview.className = 'quick-read';
       add(overview, 'h3', '먼저 읽는 요약');
-      writeText(add(overview, 'p', ''), issue.quick);
+      for (const line of issue.quick.split('\n').filter(line => line.trim())) {
+        writeText(add(overview, 'p', ''), line);
+      }
     }
     const body = add(article, 'div', '');
     body.className = 'reader-copy';
