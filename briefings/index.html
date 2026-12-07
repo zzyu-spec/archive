@@ -45,7 +45,7 @@
 .theme-toggle svg{width:20px;height:20px}
 .theme-sun,:root[data-theme=dark] .theme-moon{display:none}
 :root[data-theme=dark] .theme-sun{display:block}
-.reader-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px;margin-bottom:20px}
+.reader-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 44px 32px;align-items:center;gap:8px;margin-bottom:20px}
 .briefing-search{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border:1px solid var(--line);border-radius:12px;min-height:44px;background:var(--paper);min-width:0}
 .briefing-search input{appearance:none;-webkit-appearance:none;width:100%;min-width:0;padding:7px 10px;border:0;background:none;color:var(--ink);font:inherit}
 .briefing-search button{min-height:42px;padding:0 10px;border:0;border-radius:0 12px 12px 0;background:none;color:var(--blue);font:inherit;cursor:pointer}
@@ -226,12 +226,22 @@ textarea.tall{min-height:280px}
 .term-note::after{content:'';position:absolute;left:calc(var(--term-pin) - 1px);width:2px;height:11px;background:var(--blue);pointer-events:none}
 .term-note[data-side=above]::after{top:100%}
 .term-note[data-side=below]::after{bottom:100%}
+.member-icon{display:inline-grid;place-items:center;box-sizing:border-box;width:32px;height:32px;flex:none;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer}
+.member-icon svg{width:16px;height:16px}
+.bookmark-icon[aria-pressed=true]{color:var(--blue)}
+.bookmark-icon[aria-pressed=true] svg{fill:currentColor}
+.member-status{font-size:13px;color:var(--mut);margin:6px 0}
+.member-status:empty{display:none}
+.edition-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.briefing-list-item{position:relative}
+.briefing-list-item:has(>.bookmark-icon)>.row{padding-inline-end:38px}
+.briefing-list-item>.bookmark-icon{position:absolute;inset-inline-end:0;top:50%;transform:translateY(-50%)}
 </style>
 <div class="wrap">
 <div class="reader-toolbar"><form class="briefing-search" role="search" action="./" method="get"><input id="briefingQuery" type="search" name="q" placeholder="키워드 검색" aria-label="키워드 검색"><button type="submit">검색</button></form><button type="button" class="theme-toggle" id="themeToggle" aria-label="화면 모드">
   <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
   <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg>
-</button></div>
+</button><a class="member-icon profile-icon" href="../profile/" aria-label="프로필" title="프로필"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg></a></div><p id="memberStatus" class="member-status" role="status"></p>
 <nav class="top public-nav" aria-label="아카이브"><a class="link" href="../">모닝 브리핑 홈</a></nav>
 <main>
 <h1 class="public-heading">지난 브리핑</h1>
@@ -569,7 +579,13 @@ try {
     back.className = 'link back';
     back.href = query ? './?q=' + encodeURIComponent(query) : './';
     const weekday = new Intl.DateTimeFormat('ko-KR', {weekday:'long', timeZone:'UTC'}).format(new Date(date));
-    const editionDate = add(article, 'time', date + ' ' + weekday);
+    const editionMeta = add(article, 'div', '');
+    editionMeta.className = 'edition-meta';
+    const editionDate = add(editionMeta, 'time', date + ' ' + weekday);
+    import('../membership.js').then(({addBookmark, markRead}) => {
+      addBookmark(editionMeta, date);
+      markRead(date);
+    }).catch(() => {});
     editionDate.className = 'edition-date';
     editionDate.dateTime = date;
     const heads = add(article, 'div', '');
@@ -643,6 +659,7 @@ try {
     list.className = 'public-list';
     for (const issue of matches) {
       const item = add(list, 'li', '');
+      item.className = 'briefing-list-item';
       const link = add(item, 'a', '');
       link.className = 'row';
       link.href = '?date=' + issue.date + (query ? '&q=' + encodeURIComponent(query) : '');
@@ -655,6 +672,9 @@ try {
       titleRow(titles, '시사', issue.cur, 'cur');
       titleRow(titles, '경제', issue.eco, 'eco');
     }
+    import('../membership.js').then(({addBookmark}) => {
+      matches.forEach((issue, index) => addBookmark(list.children[index], issue.date));
+    }).catch(() => {});
     if (skipped) status.textContent = '일부 브리핑을 불러오지 못했습니다.';
     else if (list.children.length) status.remove();
     else status.textContent = query ? '검색 결과가 없습니다.' : '공개된 브리핑이 아직 없습니다.';
