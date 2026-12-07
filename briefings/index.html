@@ -235,6 +235,9 @@ textarea.tall{min-height:280px}
 .briefing-list-item{position:relative}
 .briefing-list-item:has(>.bookmark-icon)>.row{padding-inline-end:38px}
 .briefing-list-item>.bookmark-icon{position:absolute;inset-inline-end:0;top:50%;transform:translateY(-50%)}
+.expression-group{padding-inline:2px;margin:0 0 .95em}
+.expression-list{padding:0;margin:3px 0 0;list-style:none}
+.expression-list li+li{margin-top:4px}
 </style>
 <div class="wrap">
 <div class="reader-toolbar"><form class="briefing-search" role="search" action="./" method="get"><input id="briefingQuery" type="search" name="q" placeholder="키워드 검색" aria-label="키워드 검색"><button type="submit">검색</button></form><button type="button" class="theme-toggle" id="themeToggle" aria-label="화면 모드">
@@ -512,12 +515,27 @@ function renderBody(parent, text) {
       paragraph = null;
       continue;
     }
-    if (section.className === 'english-card' && /^(?:>\s*|(?:영문 제목|영문 인용|발음·끊어 읽기|한국어 풀이|핵심 표현)\s*[·:])/.test(line)) {
+    const expressions = line.match(/^핵심 표현\s*[·:]\s*(.+)$/);
+    if (section.className === 'english-card' && expressions) {
+      let group = section.lastElementChild;
+      if (!group?.classList.contains('expression-group')) {
+        group = add(section, 'div', '');
+        group.className = 'expression-group';
+        add(group, 'span', '핵심 표현').className = 'language-label';
+        add(group, 'ul', '').className = 'expression-list';
+      }
+      const list = group.lastElementChild;
+      const entries = expressions[1].split(/(?=\*\*[A-Za-z][^*\n]*\*\*|\b[A-Za-z][A-Za-z'’ -]*\s+—\s+)/).filter(text => text.trim());
+      for (const entry of entries) writeText(add(list, 'li', ''), entry.trim());
+      paragraph = null;
+      continue;
+    }
+    if (section.className === 'english-card' && /^(?:>\s*|(?:영문 제목|영문 인용|발음·끊어 읽기|한국어 풀이)\s*[·:])/.test(line)) {
       const english = /^(?:>|영문 제목|영문 인용|발음·끊어 읽기)/.test(line);
       const entry = add(section, 'p', '');
       entry.className = english ? 'english-original' : 'english-explanation';
       const value = line.replace(/^>\s*/, '');
-      const labelled = value.match(/^(영문 제목|영문 인용|발음·끊어 읽기|한국어 풀이|핵심 표현)\s*[·:]\s*(.*)$/);
+      const labelled = value.match(/^(영문 제목|영문 인용|발음·끊어 읽기|한국어 풀이)\s*[·:]\s*(.*)$/);
       if (labelled) add(entry, 'span', labelled[1]).className = 'language-label';
       const phrase = add(entry, 'span', '');
       if (english) phrase.lang = 'en';
