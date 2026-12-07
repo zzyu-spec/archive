@@ -1,5 +1,5 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithEmailAndPassword, signOut, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
 const auth = getAuth(initializeApp({
   apiKey: "AIzaSyClFQlfSb4XzKaJh9rsPFCHjHLomJukjLc",
@@ -30,7 +30,6 @@ export function subscribe(listener) {
 export const googleLogin = () => signInWithPopup(auth, new GoogleAuthProvider());
 export const emailLogin = (email, password) => signInWithEmailAndPassword(auth, email, password);
 export const logout = () => signOut(auth);
-export const changeName = name => updateProfile(auth.currentUser, {displayName:name});
 export const validDate = date => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date);
 const prefix = user => 'morning-briefing:account:' + user.uid + ':';
 
@@ -103,14 +102,6 @@ export function addBookmark(parent, date) {
     }
   });
 }
-export function markRead(date) {
-  if (!validDate(date)) return;
-  authReady.then(() => {
-    const user = account();
-    if (user) saveRecord(user, date, {readAt:Date.now()});
-  }).catch(() => {});
-}
-
 subscribe(updateBookmarks);
 window.addEventListener('storage', updateBookmarks);
 window.addEventListener('morning-records-change', updateBookmarks);
