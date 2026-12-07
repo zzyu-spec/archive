@@ -578,10 +578,7 @@ try {
     const editionMeta = add(article, 'div', '');
     editionMeta.className = 'edition-meta';
     const editionDate = add(editionMeta, 'time', date + ' ' + weekday);
-    import('../membership.js').then(({addBookmark, markRead}) => {
-      addBookmark(editionMeta, date);
-      markRead(date);
-    }).catch(() => {});
+    import('../membership.js').then(({addBookmark}) => addBookmark(editionMeta, date)).catch(() => {});
     editionDate.className = 'edition-date';
     editionDate.dateTime = date;
     const heads = add(article, 'div', '');
