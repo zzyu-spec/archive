@@ -282,6 +282,7 @@ async function read(file, options) {
   return response.json();
 }
 const glossary = new Map();
+const inlineGlossary = new Map();
 const termNote = document.getElementById('termNote');
 const termTitle = document.getElementById('termTitle');
 const termDefinition = document.getElementById('termDefinition');
@@ -368,7 +369,7 @@ function appendNumbers(parent, text) {
   parent.append(text.slice(offset));
 }
 function appendWords(parent, text) {
-  const names = [...glossary.keys()].sort((a,b) => b.length - a.length);
+  const names = [...inlineGlossary.keys()].sort((a,b) => b.length - a.length);
   if (!names.length) {
     appendNumbers(parent, text);
     return;
@@ -377,7 +378,7 @@ function appendWords(parent, text) {
   let start = 0;
   for (const match of text.matchAll(pattern)) {
     appendNumbers(parent, text.slice(start, match.index));
-    addTermButton(parent, match[0], glossary.get(match[0]));
+    addTermButton(parent, match[0], inlineGlossary.get(match[0]));
     start = match.index + match[0].length;
   }
   appendNumbers(parent, text.slice(start));
@@ -591,7 +592,13 @@ try {
     document.querySelector('.public-heading').textContent = '모닝 브리핑';
     for (const line of (issue.con || '').split('\n')) {
       const term = line.trim().match(/^(.+?)\s+—\s+(.+)$/);
-      if (term) glossary.set(term[1], term[2]);
+      if (term) {
+        const label = term[1].trim().replace(/^\*\*(.+)\*\*$/, '$1');
+        const korean = label.replace(/\s*[(（][A-Za-z][^()（）]*[)）]\s*$/, '');
+        glossary.set(label, term[2]);
+        inlineGlossary.set(label, term[2]);
+        if (korean !== label && !inlineGlossary.has(korean)) inlineGlossary.set(korean, term[2]);
+      }
     }
     const article = add(results, 'article', '');
     const back = add(article, 'a', '목록으로');
