@@ -89,12 +89,11 @@ h1{font-size:clamp(22px,6vw,32px);letter-spacing:-.045em;line-height:1.15;margin
 .profile-member h2,.profile-login h2{font-size:17px;margin:0 0 8px}
 .profile-page p{margin:4px 0 10px;font-size:14px}
 .profile-page label{display:block;font-size:14px;margin:7px 0 3px}
-.profile-page input,.profile-page select,.profile-page textarea{display:block;width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;padding:6px 8px}
+.profile-page input{display:block;width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;padding:6px 8px}
 .profile-page button:not(.theme-toggle){border:1px solid var(--line);border-radius:8px;background:var(--blue-soft);color:var(--ink);font:inherit;font-size:14px;padding:5px 10px;min-height:36px;cursor:pointer}
 .profile-page form button{margin-top:8px}
 .profile-page ul{padding-inline-start:1.15em;margin:6px 0}
 .profile-page li{font-size:14px;margin-bottom:5px}
-.profile-page textarea{resize:vertical}
 .profile-page .profile-privacy{color:var(--mut);font-size:13px}
 </style>
 </head>
@@ -115,15 +114,8 @@ h1{font-size:clamp(22px,6vw,32px);letter-spacing:-.045em;line-height:1.15;margin
 </form>
 </section>
 <div id="memberPanel" class="profile-member" hidden>
-<p class="profile-privacy">북마크, 학습 기록, 메모는 로그인한 계정별로 이 브라우저에 저장됩니다.</p>
+<p class="profile-privacy">스크랩은 로그인한 계정별로 이 브라우저에 저장됩니다.</p>
 <section><h2>스크랩</h2><ul id="savedList"></ul></section>
-<section><h2>학습 기록</h2><ul id="readList"></ul></section>
-<section><h2>개인 메모</h2>
-<form id="noteForm"><label for="noteDate">브리핑</label><select id="noteDate" required></select>
-<label for="note">메모</label><textarea id="note" rows="4" maxlength="3000"></textarea><button id="noteSave" type="submit">메모 저장</button>
-</form></section>
-<section><h2>계정 설정</h2><p id="accountEmail"></p>
-<form id="nameForm"><label for="displayName">표시 이름</label><input id="displayName" maxlength="60" autocomplete="nickname"><button type="submit">이름 저장</button></form>
-<button id="logout" type="button">로그아웃</button></section>
+<button id="logout" type="button">로그아웃</button>
 </div>
 </main></div><script type="module" src="./profile.js"></script></body></html>
