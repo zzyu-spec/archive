@@ -41,7 +41,7 @@
 .theme-toggle svg{width:17px;height:17px}
 .theme-sun,:root[data-theme=dark] .theme-moon{display:none}
 :root[data-theme=dark] .theme-sun{display:block}
-.reader-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 36px;align-items:center;gap:8px;margin-bottom:15px}
+.reader-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 36px 32px;align-items:center;gap:8px;margin-bottom:15px}
 .briefing-search{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border:1px solid var(--line);border-radius:10px;min-height:36px;background:var(--paper);min-width:0}
 .briefing-search input{appearance:none;-webkit-appearance:none;width:100%;min-width:0;padding:4px 9px;border:0;background:none;color:var(--ink);font:inherit}
 .briefing-search button{min-height:34px;padding:0 9px;border:0;border-radius:0 10px 10px 0;background:none;color:var(--blue);font:inherit;cursor:pointer}
@@ -82,6 +82,14 @@ h1{font-size:clamp(22px,6vw,32px);letter-spacing:-.045em;line-height:1.15;margin
 .issue-link{margin-top:15px}
 .past-link{min-height:44px;margin-top:10px;text-decoration:none}
 @media(max-width:600px){.wrap{padding:12px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}.reader-toolbar{margin-bottom:12px}}
+.member-icon{display:inline-grid;place-items:center;box-sizing:border-box;width:32px;height:32px;flex:none;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer}
+.member-icon svg{width:16px;height:16px}
+.bookmark-icon[aria-pressed=true]{color:var(--blue)}
+.bookmark-icon[aria-pressed=true] svg{fill:currentColor}
+.member-status{font-size:13px;color:var(--mut);margin:6px 0}
+.member-status:empty{display:none}
+.latest-bookmark-wrap{position:relative}
+.latest-bookmark-wrap>.bookmark-icon{position:absolute;inset-inline-end:10px;top:8px}
 </style>
 </head>
 <body>
@@ -89,17 +97,17 @@ h1{font-size:clamp(22px,6vw,32px);letter-spacing:-.045em;line-height:1.15;margin
   <div class="reader-toolbar"><form class="briefing-search" role="search" action="./briefings/" method="get"><input id="briefingQuery" type="search" name="q" placeholder="키워드 검색" aria-label="키워드 검색"><button type="submit">검색</button></form><button type="button" class="theme-toggle" id="themeToggle" aria-label="화면 모드">
   <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
   <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg>
-</button></div>
+</button><a class="member-icon profile-icon" href="./profile/" aria-label="프로필" title="프로필"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg></a></div><p id="memberStatus" class="member-status" role="status"></p>
   <main>
     <h1>모닝 브리핑</h1>
     <section aria-labelledby="todayTitle">
       <h2 class="today-title" id="todayTitle">오늘 브리핑</h2>
       <p id="latestStatus" role="status">브리핑을 불러오는 중…</p>
-      <a id="latestIssue" class="issue-card" hidden>
+      <div class="latest-bookmark-wrap"><a id="latestIssue" class="issue-card" hidden>
         <time id="latestDate"></time>
         <div id="latestTopics"></div>
         <span class="issue-link">브리핑 읽기 <span aria-hidden="true">→</span></span>
-      </a>
+      </a></div>
     </section>
     <a class="past-link" href="./briefings/">지난 브리핑 보기 <span aria-hidden="true">→</span></a>
   </main>
@@ -137,6 +145,7 @@ try {
     const issue = document.getElementById('latestIssue');
     issue.href = './briefings/?date=' + latest.date;
     issue.hidden = false;
+    import('./membership.js').then(({addBookmark}) => addBookmark(issue.parentElement, latest.date)).catch(() => {});
     status.remove();
   }
 } catch {
