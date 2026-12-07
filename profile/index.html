@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef3f6">
+<title>프로필 | 모닝 브리핑</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
+<script>
+(() => {
+  const key = 'morning-briefing-theme';
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  let selection;
+  try { selection = localStorage.getItem(key); } catch {}
+  function apply() {
+    const dark = selection === 'dark' || (selection !== 'light' && system.matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    const button = document.getElementById('themeToggle');
+    if (button) {
+      const label = dark ? '라이트 모드로 바꾸기' : '다크 모드로 바꾸기';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
+  }
+  apply();
+  system.addEventListener('change', apply);
+  addEventListener('DOMContentLoaded', () => {
+    apply();
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      selection = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(key, selection); } catch {}
+      apply();
+    });
+  });
+})();
+</script>
+<style>
+:root{color-scheme:light}
+.theme-toggle{display:grid;place-items:center;width:36px;height:36px;flex:none;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer}
+.theme-toggle svg{width:17px;height:17px}
+.theme-sun,:root[data-theme=dark] .theme-moon{display:none}
+:root[data-theme=dark] .theme-sun{display:block}
+.reader-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 36px;align-items:center;gap:8px;margin-bottom:15px}
+.briefing-search{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border:1px solid var(--line);border-radius:10px;min-height:36px;background:var(--paper);min-width:0}
+.briefing-search input{appearance:none;-webkit-appearance:none;width:100%;min-width:0;padding:4px 9px;border:0;background:none;color:var(--ink);font:inherit}
+.briefing-search button{min-height:34px;padding:0 9px;border:0;border-radius:0 10px 10px 0;background:none;color:var(--blue);font:inherit;cursor:pointer}
+
+
+:root{
+  --bg:#eef3f6; --paper:#f9fbfc; --ink:#1b2a3a; --mut:#66788a; --line:#d5dee6;
+  --blue:#2a5d8f; --blue-soft:#dce8f2; --sun:#f2c14e; --sun-soft:#fbeab8; --danger:#b54a3a;
+  --serif:var(--sans);
+  --sans:"Paperlogy","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+:root[data-theme=dark]{
+  --bg:#121a22; --paper:#18222c; --ink:#e7edf2; --mut:#92a3b3; --line:#2b3a48;
+  --blue:#8fb9e0; --blue-soft:#1f3042; --sun:#e8b94a; --sun-soft:#3a3320; --danger:#e58a7a; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;word-break:keep-all;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--sans);
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:640px;margin:0 auto;padding:22px 20px 80px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.hide{display:none!important}
+
+
+h1{font-size:clamp(22px,6vw,32px);letter-spacing:-.045em;line-height:1.15;margin:0 0 13px}
+.today-title{font-size:16px;margin:0 0 10px}
+.issue-card{display:block;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);text-decoration:none}
+.issue-card:hover{border-color:var(--blue)}
+.issue-card[hidden]{display:none}
+.issue-card time,#latestStatus{font-size:14px;color:var(--mut)}
+.issue-topic{margin-top:12px}
+.issue-topic h3{font-size:17px;line-height:1.4;margin:3px 0 0;overflow-wrap:anywhere}
+.issue-topic p{font-size:14px;color:var(--mut);line-height:1.5;margin:4px 0 0}
+.issue-label{color:var(--blue);font-size:13px;font-weight:600}
+.issue-label.economy{color:#87610c}
+:root[data-theme=dark] .issue-label.economy{color:var(--sun)}
+.issue-link,.past-link{display:flex;justify-content:space-between;align-items:center;color:var(--blue);font-size:14px}
+.issue-link{margin-top:15px}
+.past-link{min-height:44px;margin-top:10px;text-decoration:none}
+@media(max-width:600px){.wrap{padding:12px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}.reader-toolbar{margin-bottom:12px}}
+.profile-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.profile-header a,.profile-member a{color:var(--blue);text-underline-offset:3px}
+.profile-member[hidden],.profile-login[hidden]{display:none}
+.profile-login,.profile-member section{margin:0 0 12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.profile-member h2,.profile-login h2{font-size:17px;margin:0 0 8px}
+.profile-page p{margin:4px 0 10px;font-size:14px}
+.profile-page label{display:block;font-size:14px;margin:7px 0 3px}
+.profile-page input,.profile-page select,.profile-page textarea{display:block;width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;padding:6px 8px}
+.profile-page button:not(.theme-toggle){border:1px solid var(--line);border-radius:8px;background:var(--blue-soft);color:var(--ink);font:inherit;font-size:14px;padding:5px 10px;min-height:36px;cursor:pointer}
+.profile-page form button{margin-top:8px}
+.profile-page ul{padding-inline-start:1.15em;margin:6px 0}
+.profile-page li{font-size:14px;margin-bottom:5px}
+.profile-page textarea{resize:vertical}
+.profile-page .profile-privacy{color:var(--mut);font-size:13px}
+</style>
+</head>
+<body><div class="wrap profile-page">
+<header class="profile-header"><a href="../">모닝 브리핑 홈</a><button type="button" class="theme-toggle" id="themeToggle" aria-label="화면 모드">
+  <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+  <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg>
+</button></header>
+<main>
+<h1>프로필</h1>
+<p id="profileStatus" role="status">계정을 확인하는 중…</p>
+<section id="signInPanel" class="profile-login" hidden>
+<h2>로그인</h2><button id="googleLogin" type="button">Google로 로그인</button>
+<form id="emailLogin">
+<label for="email">이메일</label><input id="email" type="email" autocomplete="username" required>
+<label for="password">비밀번호</label><input id="password" type="password" autocomplete="current-password" required>
+<button type="submit">이메일로 로그인</button>
+</form>
+</section>
+<div id="memberPanel" class="profile-member" hidden>
+<p class="profile-privacy">북마크, 학습 기록, 메모는 로그인한 계정별로 이 브라우저에 저장됩니다.</p>
+<section><h2>스크랩</h2><ul id="savedList"></ul></section>
+<section><h2>학습 기록</h2><ul id="readList"></ul></section>
+<section><h2>개인 메모</h2>
+<form id="noteForm"><label for="noteDate">브리핑</label><select id="noteDate" required></select>
+<label for="note">메모</label><textarea id="note" rows="4" maxlength="3000"></textarea><button id="noteSave" type="submit">메모 저장</button>
+</form></section>
+<section><h2>계정 설정</h2><p id="accountEmail"></p>
+<form id="nameForm"><label for="displayName">표시 이름</label><input id="displayName" maxlength="60" autocomplete="nickname"><button type="submit">이름 저장</button></form>
+<button id="logout" type="button">로그아웃</button></section>
+</div>
+</main></div><script type="module" src="./profile.js"></script></body></html>
