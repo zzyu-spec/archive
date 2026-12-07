@@ -525,7 +525,10 @@ function renderBody(parent, text) {
         add(group, 'ul', '').className = 'expression-list';
       }
       const list = group.lastElementChild;
-      const entries = expressions[1].split(/(?=\*\*[A-Za-z][^*\n]*\*\*|\b[A-Za-z][A-Za-z'’ -]*\s+—\s+)/).filter(text => text.trim());
+      const text = expressions[1];
+      const starts = [...text.matchAll(/\*\*[A-Za-z][^*\n]*\*\*|[A-Za-z][A-Za-z'’ -]*\s+—\s+/g)].map(match => match.index);
+      if (starts[0] !== 0) starts.unshift(0);
+      const entries = starts.map((start, index) => text.slice(start, starts[index + 1])).filter(text => text.trim());
       for (const entry of entries) writeText(add(list, 'li', ''), entry.trim());
       paragraph = null;
       continue;
