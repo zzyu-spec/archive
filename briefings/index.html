@@ -240,6 +240,7 @@ textarea.tall{min-height:280px}
 .expression-group{padding-inline:2px;margin:0 0 .95em}
 .expression-list{padding:0;margin:3px 0 0;list-style:none}
 .expression-list li+li{margin-top:4px}
+.briefing-flow,.briefing-calc{margin:1em 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}.briefing-flow h4,.briefing-calc h4{margin:0 0 12px}.flow-step{padding:10px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--blue-soft)}.flow-arrow{text-align:center;color:var(--blue);padding:3px}.briefing-calc label{display:block;margin:8px 0}.briefing-calc input{width:100%;accent-color:var(--blue)}.calc-result{font-size:22px;font-weight:700;color:var(--blue);margin:8px 0}.calc-note{font-size:12px;color:var(--mut)}.briefing-chart{margin:1em 0}
 </style>
 <div class="wrap">
 <div class="reader-toolbar"><form class="briefing-search" role="search" action="./" method="get"><input id="briefingQuery" type="search" name="q" placeholder="키워드 검색" aria-label="키워드 검색"><button type="submit">검색</button></form><button type="button" class="theme-toggle" id="themeToggle" aria-label="화면 모드">
@@ -469,14 +470,31 @@ function writeChart(parent, title, headers, rows) {
   });
   return true;
 }
+function writeFlow(parent,title,steps){
+ const box=add(parent,'section','');box.className='briefing-flow';add(box,'h4',title);
+ steps.forEach((step,i)=>{if(i)add(box,'div','↓').className='flow-arrow';const node=add(box,'div','');node.className='flow-step';writeText(node,step);});
+}
+function writeCalculator(parent,title,rows){
+ const cfg=Object.fromEntries(rows);const type=cfg['유형'];if(!['이자','수입대금','물가'].includes(type))return false;
+ const base=Number(cfg['기준값']),min=Number(cfg['최소']),max=Number(cfg['최대']),step=Number(cfg['간격']),initial=Number(cfg['초기값']);
+ if(![base,min,max,step,initial].every(Number.isFinite)||base<0||min>=max||step<=0||initial<min||initial>max)return false;
+ const box=add(parent,'section','');box.className='briefing-calc';add(box,'h4',title);
+ const label=add(box,'label','');const value=add(label,'span','');const input=add(label,'input','');input.type='range';input.min=min;input.max=max;input.step=step;input.value=initial;
+ const result=add(box,'div','');result.className='calc-result';const extra=add(box,'p','');const fmt=n=>Math.round(n).toLocaleString('ko-KR');
+ const refresh=()=>{const v=Number(input.value);value.textContent=(cfg['입력명']||'입력값')+': '+v.toLocaleString('ko-KR')+(type==='수입대금'?'달러':'%');const amount=type==='수입대금'?base*v:type==='이자'?base*v/100:base*(1+v/100);result.textContent=fmt(amount)+(type==='수입대금'?'달러':'원');extra.textContent=type==='수입대금'?'최소 가격 대비 추가 지출: '+fmt(base*(v-min))+'달러':type==='이자'?'월평균 이자: '+fmt(amount/12)+'원':'기준 가격 대비 변화: '+fmt(amount-base)+'원';};input.addEventListener('input',refresh);refresh();add(box,'p',cfg['설명']||'원리 설명을 위한 가상 계산').className='calc-note';return true;
+}
+
 function renderBody(parent, text) {
   const lines = text.split('\n').map(line => line.trim());
   let paragraph = null;
   let section = parent;
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
+    const flow = line.match(/^흐름도:\s*(.+)$/);
+    if(flow && lines[index+1]?.startsWith('→')){const steps=[];while(lines[index+1]?.startsWith('→'))steps.push(lines[++index].slice(1).trim());writeFlow(section,flow[1],steps);paragraph=null;continue;}
+    const calc = line.match(/^계산기:\s*(.+)$/);
     const chart = line.match(/^차트:\s*(.+)$/);
-    const headerIndex = chart ? index + 1 : index;
+    const headerIndex = chart || calc ? index + 1 : index;
     if (lines[headerIndex]?.includes('|') && tableRule(lines[headerIndex + 1])) {
       const headers = cells(lines[headerIndex]);
       const rows = [];
@@ -485,7 +503,7 @@ function renderBody(parent, text) {
         rows.push(cells(lines[end]));
         end += 1;
       }
-      if (!chart || !writeChart(section, chart[1], headers, rows)) {
+      if (calc && writeCalculator(section,calc[1],rows)) { /* interactive */ } else if (!chart || !writeChart(section, chart[1], headers, rows)) {
         if (chart) add(section, 'h4', chart[1]);
         writeTable(section, headers, rows);
       }
