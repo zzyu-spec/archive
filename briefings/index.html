@@ -111,6 +111,24 @@ a.cal-day,button.cal-day{color:var(--ink);font-weight:750;cursor:pointer}
 .cal-legend i{width:8px;height:8px;border-radius:50%;background:color-mix(in oklab,var(--gt),#171717 12%)}
 .cal-pick{margin-top:14px}
 .cal-pick .past li:first-child{border-top:0}
+.week{margin:2px 0 6px}
+.week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.week-strip .w{font-size:12px;font-weight:600;color:var(--mut);padding:2px 0 4px}
+.week-cards{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:2px 18px 4px;scroll-padding-inline:18px;scroll-snap-type:x mandatory}.week-cards::-webkit-scrollbar{display:none}
+.wcard{flex:none;scroll-snap-align:start;width:84px;border:1.5px solid var(--line);border-radius:18px;background:none;color:var(--ink);font-family:inherit;padding:12px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+.wcard[aria-pressed=true]{border-color:var(--ink)}
+.wcard small{font-size:12px;color:var(--mut);font-weight:600}
+.wcard b{font-size:24px;font-weight:850;line-height:1;letter-spacing:-.03em}
+.wcard em{font-style:normal;font-size:12px;color:var(--mut)}
+.week-list{list-style:none;margin:0;padding:0}
+.week-list li{border-top:1px solid var(--line)}
+.week-list button{display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;align-items:center;width:100%;padding:12px 0;background:none;border:0;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}
+.week-list .d{font-size:24px;font-weight:850;line-height:1;letter-spacing:-.04em}
+.week-list .d small{display:block;font-size:12px;font-weight:500;color:var(--mut);margin-top:5px;letter-spacing:0}
+.week-list .g{display:flex;flex-wrap:wrap;gap:5px}
+.week-list li[data-on] button{font-weight:700}
+.week-list li[data-on] .d{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.week .cal-pick{margin-top:12px}
 .past{list-style:none;margin:0;padding:0}
 .past li{position:relative;border-top:1px solid var(--line)}
 .past li>a{display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;padding:14px 0;text-decoration:none}
@@ -223,7 +241,7 @@ const ROOT = false;
 const add = (parent, tag, value) => {
   const element = document.createElement(tag);
   element.textContent = value;
-  parent.append(element);
+  if (parent) parent.append(element);
   return element;
 };
 function titleRow(parent, label, title, variant) {
@@ -683,7 +701,62 @@ function entryStories(entry) {
   for (const item of entry.stories || []) if (item?.title) out.push({key: item.key, genre: GKEY[item.genre] ? item.genre : '국제', title: item.title});
   return out.map((item, i) => [item, i]).sort((a, b) => (GORDER[a[0].genre] - GORDER[b[0].genre]) || (a[1] - b[1])).map(([item]) => item);
 }
-const CAL_MODE = 'open';
+const WEEK_MODE = 'strip';
+function dotsFor(parent, entry) {
+  const dots = div(parent, 'cal-dots');
+  for (const name of [...new Set(entryStories(entry).map(item => item.genre))]) paint(add(dots, 'i', ''), name);
+  return dots;
+}
+function weekView(parent, entries, current) {
+  const recent = entries.filter(entry => entry.date !== current).slice(0, 7);
+  if (!recent.length) return;
+  const box = div(parent, 'week');
+  let picked = recent[0].date;
+  const pick = div(box, 'cal-pick');
+  const showPick = () => { pick.replaceChildren(); pastList(pick, [recent.find(entry => entry.date === picked)], false, null, true); };
+  let body;
+  const draw = () => {
+    if (body) body.remove();
+    if (WEEK_MODE === 'strip') {
+      body = div(null, 'week-strip');
+      const days = [...recent].reverse();
+      for (const entry of days) add(body, 'span', WD(entry.date)).className = 'w';
+      for (const entry of days) {
+        const cell = add(body, 'button', ''); cell.type = 'button'; cell.className = 'cal-day';
+        cell.setAttribute('aria-pressed', String(entry.date === picked));
+        add(cell, 'span', String(+entry.date.slice(8))).className = 'n';
+        dotsFor(cell, entry);
+        cell.addEventListener('click', () => { picked = entry.date; draw(); showPick(); });
+      }
+    } else if (WEEK_MODE === 'cards') {
+      body = div(null, 'week-cards');
+      for (const entry of recent) {
+        const card = add(body, 'button', ''); card.type = 'button'; card.className = 'wcard';
+        card.setAttribute('aria-pressed', String(entry.date === picked));
+        add(card, 'small', `${+entry.date.slice(5, 7)}월 ${WD(entry.date)}`);
+        add(card, 'b', String(+entry.date.slice(8)));
+        dotsFor(card, entry);
+        add(card, 'em', `소식 ${entryStories(entry).length}개`);
+        card.addEventListener('click', () => { picked = entry.date; draw(); showPick(); });
+      }
+    } else {
+      body = add(null, 'ul', ''); body.className = 'week-list';
+      for (const entry of recent) {
+        const li = add(body, 'li', ''); if (entry.date === picked) li.dataset.on = '';
+        const button = add(li, 'button', ''); button.type = 'button';
+        const day = div(button, 'd', String(+entry.date.slice(8)));
+        add(day, 'small', `${+entry.date.slice(5, 7)}월 ${WD(entry.date)}`);
+        const g = div(button, 'g');
+        for (const name of [...new Set(entryStories(entry).map(item => item.genre))]) gchip(g, name);
+        button.addEventListener('click', () => { picked = entry.date; draw(); showPick(); });
+      }
+    }
+    box.insertBefore(body, pick);
+  };
+  draw(); showPick();
+  return box;
+}
+const CAL_MODE = 'pick';
 function calendar(parent, entries, current) {
   const byDate = new Map(entries.map(entry => [entry.date, entry]));
   const months = [...new Set(entries.map(entry => entry.date.slice(0, 7)))].sort();
@@ -815,7 +888,7 @@ function dayHome(d, issue, entries, latest) {
     const head = add(app, 'h3', '지난 브리핑 ');
     head.className = 'lbl';
     link(head, B, '전체 보기');
-    calendar(app, entries, d);
+    weekView(app, entries, d);
   }
 }
 function tabs(items, current) {
