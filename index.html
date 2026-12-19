@@ -140,13 +140,12 @@ a.cal-day,button.cal-day{color:var(--ink);font-weight:750;cursor:pointer}
 .past .d{font-size:30px;font-weight:850;line-height:1;letter-spacing:-.04em}
 .past .d small{display:block;font-size:12px;font-weight:500;color:var(--mut);margin-top:6px;letter-spacing:0}
 .past .t{font-size:15px;line-height:1.5}
-.past .t>span{display:grid;grid-template-columns:58px minmax(0,1fr);gap:6px;align-items:baseline}
-.past .t>span>.gchip{justify-self:start}
+.past .t>span{display:flex;gap:8px;align-items:baseline}
 .past .t>span+span{margin-top:5px}
 .past .t b{font-weight:500}
 .past .t .ts{display:flex;flex-direction:column;gap:5px;min-width:0}
 .past .t em{display:block;font-style:normal;font-size:13px;color:var(--mut);margin:6px 0 0 66px}
-.past .t .gchip{flex:none;padding:5px 8px;font-size:12px;transform:translateY(-1px)}
+.past .t .gchip{flex:none;width:58px;text-align:center;padding-inline:0;transform:translateY(-1px)}
 .search{display:flex;gap:8px;margin:16px 0 18px}
 .search input{flex:1;appearance:none;-webkit-appearance:none;border:1.5px solid var(--ink);border-radius:99px;background:none;padding:9px 16px;min-height:44px}
 .search button{border:0;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:700;padding:0 18px;min-height:44px;cursor:pointer}
