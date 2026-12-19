@@ -1007,7 +1007,7 @@ try {
       }
     }
     if (!searchTerms.length && entries.length) calendar(app, entries, null);
-    pastList(app, matches, true);
+    else pastList(app, matches, true);
     if (skipped) status.textContent = '일부 브리핑을 불러오지 못했습니다.';
     else if (matches.length) status.remove();
     else status.textContent = query ? '검색 결과가 없습니다.' : '공개된 브리핑이 아직 없습니다.';
