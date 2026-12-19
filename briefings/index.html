@@ -78,6 +78,17 @@ h1.ht{font-size:26px;line-height:1.25;letter-spacing:-.03em;margin:10px 0 0}
 .chip{display:inline-block;font-size:13px;font-weight:700;background:#171717;color:#fff;border-radius:99px;padding:3px 11px;line-height:1.6}
 .block h2{font-size:clamp(22px,6.2vw,27px);line-height:1.28;letter-spacing:-.03em;margin:14px 0 10px;font-weight:800}
 .block p{margin:0;font-size:15px;line-height:1.65}
+.block.cmp{padding:18px 20px 16px}.block.cmp h2{font-size:21px;margin:10px 0 0}.block.cmp .more{margin-top:12px;padding-top:10px}
+.srows{border-top:1px solid var(--line)}
+.srow{display:flex;align-items:baseline;gap:10px;padding:14px 2px;border-bottom:1px solid var(--line);text-decoration:none;min-height:52px}
+.srow .gchip{flex:none;width:58px;text-align:center;padding-inline:0;transform:translateY(-1px)}
+.srow b{flex:1;font-size:16px;line-height:1.45;font-weight:600;letter-spacing:-.01em}
+.srow i{flex:none;font-style:normal;font-weight:700;color:var(--mut)}
+h3.lbl small{font-size:14px;font-weight:600;color:var(--mut);margin-right:auto;margin-left:6px}
+.deck{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:18px;margin:0 -18px 6px;padding:0 18px 4px;scrollbar-width:none}.deck::-webkit-scrollbar{display:none}
+.deck .block{flex:none;width:calc(100% - 28px);scroll-snap-align:start;margin:0;display:flex;flex-direction:column}
+.deck .block .more{margin-top:auto}.deck .block p{margin-bottom:16px}
+.deck .count{position:absolute;right:20px;top:24px;font-size:13px;font-weight:700;opacity:.6}
 .more{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1.5px solid var(--hair);font-weight:700;font-size:15px}
 .pre{font-size:14px;color:var(--mut);background:var(--soft);border-radius:14px;padding:12px 14px;margin:4px 0 0}
 .pre p{margin:0}
@@ -96,6 +107,7 @@ h3.lbl a{font-size:14px;font-weight:600;color:var(--mut);text-decoration:none}
 .past .t>span{display:flex;gap:8px;align-items:baseline}
 .past .t>span+span{margin-top:5px}
 .past .t b{font-weight:500}
+.past .t em{display:block;font-style:normal;font-size:13px;color:var(--mut);margin:6px 0 0 66px}
 .past .t .gchip{flex:none;width:58px;text-align:center;padding-inline:0;transform:translateY(-1px)}
 .search{display:flex;gap:8px;margin:16px 0 18px}
 .search input{flex:1;appearance:none;-webkit-appearance:none;border:1.5px solid var(--ink);border-radius:99px;background:none;padding:9px 16px;min-height:44px}
@@ -104,8 +116,8 @@ h3.lbl a{font-size:14px;font-weight:600;color:var(--mut);text-decoration:none}
 .hero .back{display:inline-flex;align-items:center;gap:6px;font-weight:700;text-decoration:none;min-height:44px;font-size:15px}
 .hero h1{margin:12px 0 14px}
 .hero p{margin:0;font-size:15.5px;line-height:1.7;max-width:34em}
-.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 -18px;padding:12px 18px;border-bottom:1px solid var(--line)}
-.tabs a{text-align:center;text-decoration:none;font-weight:700;font-size:15px;border-radius:99px;padding:10px 0;border:1.5px solid var(--ink)}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:12px 18px;scroll-padding-inline:18px;border-bottom:1px solid var(--line)}.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:1 0 auto;min-width:76px;text-align:center;text-decoration:none;font-weight:700;font-size:15px;border-radius:99px;padding:10px 16px;border:1.5px solid var(--ink);white-space:nowrap}
 .tabs a[aria-current]{background:var(--c);border-color:var(--c);color:var(--on)}
 .body{padding-top:8px;font-size:16.5px;line-height:1.8}
 .body p{margin:0 0 1em;white-space:pre-line}
@@ -609,59 +621,105 @@ function loadGlossary(issue) {
   currentIssue = issue;
   const parts = sections(issue);
   englishTerms = Object.fromEntries(Object.entries(issue.englishGlossary || {}).filter(([word, definition]) => /[a-z]/i.test(word) && typeof definition === 'string').map(([word, definition]) => [word.toLowerCase(), definition]));
-  for (const line of (issue.con || '').split('\n')) {
-    const term = line.trim().match(/^(.+?)\s+—\s+(.+)$/);
-    if (term) {
+  const addTerms = (text, pick) => {
+    for (const line of (text || '').split('\n')) {
+      const term = line.trim().match(/^(.+?)\s+—\s+(.+)$/);
+      if (!term) continue;
       const label = term[1].trim().replace(/^\*\*(.+)\*\*$/, '$1');
       const korean = label.replace(/\s*[(（][A-Za-z][^()（）]*[)）]\s*$/, '');
+      if (glossary.has(label)) continue;
       glossary.set(label, term[2]);
       inlineGlossary.set(label, term[2]);
       if (korean !== label && !inlineGlossary.has(korean)) inlineGlossary.set(korean, term[2]);
-      let genre = issue.termGenre?.[label];
-      if (!GKEY[genre]) {
-        const at = text => text ? text.indexOf(korean) : -1;
-        const inCur = at(parts.cur), inEco = at(parts.eco);
-        genre = genreOf(issue, inCur >= 0 && (inEco < 0 || inCur <= inEco) ? 'cur' : 'eco');
-      }
+      const genre = pick(label, korean);
       termGenre.set(label, genre);
       if (!termGenre.has(korean)) termGenre.set(korean, genre);
     }
+  };
+  addTerms(issue.con, (label, korean) => {
+    const given = issue.termGenre?.[label];
+    if (GKEY[given]) return given;
+    const at = text => text ? text.indexOf(korean) : -1;
+    const inCur = at(parts.cur), inEco = at(parts.eco);
+    return genreOf(issue, inCur >= 0 && (inEco < 0 || inCur <= inEco) ? 'cur' : 'eco');
+  });
+  for (const item of storyList(issue)) if (item.con) addTerms(item.con, () => item.genre);
+}
+const GORDER = Object.fromEntries(GENRES.map(([name], i) => [name, i]));
+function storyList(issue, entry) {
+  if (!issue) return [];
+  const parts = sections(issue);
+  const sum = summaries(issue, entry);
+  const out = [];
+  const extra = Array.isArray(issue.stories) ? issue.stories.filter(item => item && typeof item.key === 'string' && /^[a-z]+\d*$/.test(item.key) && item.title) : [];
+  const own = new Set(extra.map(item => item.key));
+  for (const key of ['eco', 'cur']) {
+    if (own.has(key) || !issue[key]) continue;
+    out.push({key, genre: genreOf(issue, key), title: issue[key], summary: sum[key] || '', text: parts.ok ? parts[key] : '', legacy: true});
   }
+  for (const item of extra) out.push({key: item.key, genre: GKEY[item.genre] ? item.genre : '국제', title: item.title, summary: item.summary || '', text: item.body || '', con: item.con || ''});
+  return out.map((item, i) => [item, i]).sort((a, b) => (GORDER[a[0].genre] - GORDER[b[0].genre]) || (a[1] - b[1])).map(([item]) => item);
+}
+function entryStories(entry) {
+  const out = [];
+  const own = new Set((entry.stories || []).map(item => item.key));
+  for (const key of ['eco', 'cur']) if (entry[key] && !own.has(key)) out.push({key, genre: genreOf(entry, key), title: entry[key]});
+  for (const item of entry.stories || []) if (item?.title) out.push({key: item.key, genre: GKEY[item.genre] ? item.genre : '국제', title: item.title});
+  return out.map((item, i) => [item, i]).sort((a, b) => (GORDER[a[0].genre] - GORDER[b[0].genre]) || (a[1] - b[1])).map(([item]) => item);
 }
 function pastList(parent, entries, withBookmarks, onlyGenre) {
   const list = add(parent, 'ul', '');
   list.className = 'past';
   for (const entry of entries) {
-    const item = add(list, 'li', '');
-    const row = link(item, dayHref(entry.date));
+    const items = entryStories(entry).filter(item => !onlyGenre || item.genre === onlyGenre);
+    if (!items.length) continue;
+    const li = add(list, 'li', '');
+    const row = link(li, dayHref(entry.date));
     const day = div(row, 'd', String(+entry.date.slice(8)));
     add(day, 'small', `${+entry.date.slice(5, 7)}월 ${WD(entry.date)}`);
     const titles = div(row, 't');
-    for (const [key, title] of [['eco', entry.eco], ['cur', entry.cur]]) {
-      const genre = genreOf(entry, key);
-      if (onlyGenre && genre !== onlyGenre) continue;
+    const shown = onlyGenre ? items : items.slice(0, 3);
+    for (const item of shown) {
       const line = add(titles, 'span', '');
-      gchip(line, genre);
-      add(line, 'b', title || '');
+      gchip(line, item.genre);
+      add(line, 'b', item.title);
     }
-    if (withBookmarks) bookmark(item, entry.date);
+    if (items.length > shown.length) add(titles, 'em', `외 ${items.length - shown.length}개 소식`);
+    if (withBookmarks) bookmark(li, entry.date);
   }
   return list;
 }
-function setColor(key) {
+function setColor(key, genre) {
   const root = document.documentElement;
-  if (key === 'terms' || key === 'all') {
-    root.style.setProperty('--c', 'var(--panel)');
+  if (!genre) {
+    root.style.setProperty('--c', key === 'terms' ? 'var(--panel2)' : 'var(--panel)');
     root.style.setProperty('--cb', 'var(--panel)');
     root.style.setProperty('--ca', 'var(--inta)');
-    if (key === 'terms') root.style.setProperty('--c', 'var(--panel2)');
     return;
   }
-  paint(root, genreOf(currentIssue, key));
+  paint(root, genre);
 }
+function storyCard(parent, d, item, compact) {
+  const block = paint(link(parent, secHref(d, item.text ? item.key : 'all'), '', compact ? 'block cmp' : 'block'), item.genre);
+  add(block, 'span', item.genre).className = 'chip';
+  add(block, 'h2', item.title);
+  if (!compact && item.summary) add(block, 'p', item.summary);
+  const more = div(block, 'more');
+  add(more, 'span', '본문 읽기');
+  add(more, 'span', '→').setAttribute('aria-hidden', 'true');
+  return block;
+}
+function storyRow(parent, d, item) {
+  const row = link(parent, secHref(d, item.text ? item.key : 'all'), '', 'srow');
+  gchip(row, item.genre);
+  add(row, 'b', item.title);
+  add(row, 'i', '→').setAttribute('aria-hidden', 'true');
+  return row;
+}
+const HOME = (params.get('home') || '').toLowerCase();
 function dayHome(d, issue, entries, latest) {
   const parts = sections(issue);
-  const sum = summaries(issue, entries.find(x => x.date === d));
+  const items = storyList(issue, entries.find(x => x.date === d));
   const today = d === latest;
   if (!ROOT && !today) link(app, UP, '← 오늘 브리핑', 'back2');
   add(app, 'h1', '데일리 브리핑').className = 'ht';
@@ -670,14 +728,24 @@ function dayHome(d, issue, entries, latest) {
   time.dateTime = d;
   time.className = 'date';
   bookmark(line, d);
-  for (const key of ['eco', 'cur']) {
-    const block = paint(link(app, parts.ok ? secHref(d, key) : secHref(d, 'all'), '', 'block ' + key), genreOf(issue, key));
-    add(block, 'span', label(key)).className = 'chip';
-    add(block, 'h2', issue[key] || '');
-    if (sum[key]) add(block, 'p', sum[key]);
-    const more = div(block, 'more');
-    add(more, 'span', '본문 읽기');
-    add(more, 'span', '→').setAttribute('aria-hidden', 'true');
+  if (HOME === 'c') {
+    const deck = div(app, 'deck');
+    deck.setAttribute('aria-label', `${today ? '오늘' : '이날'}의 소식 ${items.length}개`);
+    items.forEach((item, i) => { const card = storyCard(deck, d, item, false); add(card, 'small', `${i + 1} / ${items.length}`).className = 'count'; });
+  } else if (HOME === 'a') {
+    for (const item of items) storyCard(app, d, item, false);
+  } else {
+    const legacy = items.filter(item => item.legacy);
+    const lead = legacy.length ? legacy : items.slice(0, 2);
+    for (const item of lead) storyCard(app, d, item, false);
+    const rest = items.filter(item => !lead.includes(item));
+    if (rest.length) {
+      const head = add(app, 'h3', `${today ? '오늘' : '이날'}의 다른 소식 `);
+      head.className = 'lbl';
+      add(head, 'small', `${rest.length}개`);
+      const box = div(app, 'srows');
+      for (const item of rest) storyRow(box, d, item);
+    }
   }
   if (parts.ok && parts.pre) renderBody(div(app, 'pre reader-copy'), parts.pre);
   if (glossary.size) {
@@ -685,7 +753,7 @@ function dayHome(d, issue, entries, latest) {
     head.className = 'lbl';
     link(head, secHref(d, 'terms'), '전체 보기');
     const chips = div(app, 'chips');
-    for (const [name, definition] of orderedTerms()) addTermButton(chips, name, definition, termGenre.get(name));
+    for (const [name, definition] of orderedTerms(items)) addTermButton(chips, name, definition, termGenre.get(name));
   }
   const others = entries.filter(x => x.date !== d);
   if (others.length) {
@@ -695,13 +763,17 @@ function dayHome(d, issue, entries, latest) {
     pastList(app, others.slice(0, 10), false);
   }
 }
-function tabs(d, current) {
+function tabs(items, current) {
   const nav = add(app, 'nav', '');
   nav.className = 'tabs';
   nav.setAttribute('aria-label', '브리핑 나누기');
-  for (const key of ORDER) {
-    const a = link(nav, '#' + key, label(key));
-    if (key === current) a.setAttribute('aria-current', 'page');
+  for (const item of [...items.filter(item => item.text), {key: 'terms', genre: ''}]) {
+    const a = link(nav, '#' + item.key, item.key === 'terms' ? '용어' : item.genre);
+    if (item.genre) paint(a, item.genre);
+    if (item.key === current) {
+      a.setAttribute('aria-current', 'page');
+      requestAnimationFrame(() => a.scrollIntoView({block: 'nearest', inline: 'center'}));
+    }
   }
 }
 function hero(d, latest, chip, title, text) {
@@ -713,34 +785,38 @@ function hero(d, latest, chip, title, text) {
 }
 function story(d, issue, entries, latest, key) {
   const parts = sections(issue);
-  const sum = summaries(issue, entries.find(x => x.date === d));
-  setColor(key);
+  const items = storyList(issue, entries.find(x => x.date === d));
   if (key === 'all') {
+    setColor('all');
     hero(d, latest, '', fullDate(d), '');
     renderBody(div(app, 'body reader-copy'), parts.all);
     return;
   }
-  hero(d, latest, label(key), issue[key] || '', sum[key]);
-  tabs(d, key);
-  renderBody(div(app, 'body reader-copy'), parts[key]);
-  const nextKey = ORDER[ORDER.indexOf(key) + 1];
-  const next = link(app, '#' + nextKey, '', nextKey === 'terms' ? 'next to-terms' : 'next');
-  if (nextKey !== 'terms') paint(next, genreOf(issue, nextKey));
-  add(next, 'small', nextKey === 'terms' ? '용어 이어 보기 →' : label(nextKey) + ' 이어 읽기 →');
-  add(next, 'b', nextKey === 'terms' ? `이 브리핑의 핵심 용어 ${glossary.size}개` : issue[nextKey] || '');
+  const readable = items.filter(item => item.text);
+  const index = readable.findIndex(item => item.key === key);
+  const item = readable[index];
+  setColor(key, item.genre);
+  hero(d, latest, item.genre, item.title, item.summary);
+  tabs(items, key);
+  renderBody(div(app, 'body reader-copy'), item.text);
+  const nextItem = readable[index + 1];
+  const next = link(app, '#' + (nextItem ? nextItem.key : 'terms'), '', nextItem ? 'next' : 'next to-terms');
+  if (nextItem) paint(next, nextItem.genre);
+  add(next, 'small', nextItem ? nextItem.genre + ' 이어 읽기 →' : '용어 이어 보기 →');
+  add(next, 'b', nextItem ? nextItem.title : `이 브리핑의 핵심 용어 ${glossary.size}개`);
 }
-function orderedTerms() {
-  const first = genreOf(currentIssue, 'eco');
-  const all = [...glossary];
-  return [...all.filter(([name]) => termGenre.get(name) === first), ...all.filter(([name]) => termGenre.get(name) !== first)];
+function orderedTerms(items) {
+  const rank = new Map((items || storyList(currentIssue)).map((item, i) => [item.genre, i]));
+  return [...glossary].map((pair, i) => [pair, i]).sort((a, b) => ((rank.get(termGenre.get(a[0][0])) ?? 99) - (rank.get(termGenre.get(b[0][0])) ?? 99)) || (a[1] - b[1])).map(([pair]) => pair);
 }
 function termsPage(d, issue, latest) {
   setColor('terms');
+  const items = storyList(issue);
   hero(d, latest, '', (d === latest ? '오늘의' : shortDate(d)) + ' 핵심 용어', '');
-  tabs(d, 'terms');
+  tabs(items, 'terms');
   const list = div(app, 'term-list');
   if (!glossary.size && issue.con) renderBody(list, issue.con);
-  for (const [name, definition] of orderedTerms()) {
+  for (const [name, definition] of orderedTerms(items)) {
     const card = div(list, 'term-card');
     gchip(card, termGenre.get(name));
     const text = div(card, '');
@@ -766,8 +842,9 @@ try {
       hideTerm();
       app.textContent = '';
       const key = ROOT ? '' : location.hash.slice(1);
+      const readable = storyList(issue).filter(item => item.text).map(item => item.key);
       if (key === 'terms') termsPage(date, issue, latest);
-      else if (['eco', 'cur', 'all'].includes(key)) story(date, issue, entries, latest, key);
+      else if (key === 'all' || readable.includes(key)) story(date, issue, entries, latest, key);
       else dayHome(date, issue, entries, latest);
       if (scroll) scrollTo(0, 0);
     };
@@ -796,7 +873,7 @@ try {
         responses.forEach((response, index) => {
           if (response.status === 'rejected') { skipped += 1; return; }
           const issue = response.value;
-          const text = normalize([issue.cur, issue.eco, issue.body, issue.con].join(' '));
+          const text = normalize([issue.cur, issue.eco, issue.body, issue.con, ...(Array.isArray(issue.stories) ? issue.stories.flatMap(item => [item?.title, item?.summary, item?.body, item?.con]) : [])].join(' '));
           if (searchTerms.every(term => text.includes(term))) matches.push(batch[index]);
         });
       }
