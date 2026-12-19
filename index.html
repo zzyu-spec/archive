@@ -737,11 +737,8 @@ function tabs(items, current) {
   const nav = add(app, 'nav', '');
   nav.className = 'tabs';
   nav.setAttribute('aria-label', '브리핑 나누기');
-  const seen = {};
   for (const item of [...items.filter(item => item.text), {key: 'terms', genre: ''}]) {
-    const n = item.genre ? (seen[item.genre] = (seen[item.genre] || 0) + 1) : 0;
-    const total = items.filter(other => other.text && other.genre === item.genre).length;
-    const a = link(nav, '#' + item.key, item.key === 'terms' ? '용어' : item.genre + (total > 1 ? ' ' + n : ''));
+    const a = link(nav, '#' + item.key, item.key === 'terms' ? '용어' : item.genre);
     if (item.genre) paint(a, item.genre);
     if (item.key === current) {
       a.setAttribute('aria-current', 'page');
