@@ -90,6 +90,27 @@ h3.lbl{font-size:19px;font-weight:800;margin:32px 0 12px;letter-spacing:-.02em;d
 h3.lbl a{font-size:14px;font-weight:600;color:var(--mut);text-decoration:none}
 .chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:18px;padding-bottom:6px;margin:0 -18px;padding-inline:18px;scrollbar-width:none}
 .chips .term-button{flex:none;scroll-snap-align:start;border:0;background:var(--gc,var(--panel));color:var(--on);border-radius:99px;padding:8px 15px;font-weight:600;font-size:15px;cursor:pointer;min-height:44px;text-decoration:none}
+.cal{margin:2px 0 6px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.cal-head b{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.cal-head .ib{width:36px;height:36px}
+.cal-head .ib[disabled]{opacity:.25;cursor:default}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 2px;text-align:center}
+.cal-grid .w{font-size:12px;font-weight:600;color:var(--mut);padding:4px 0}
+.cal-grid .w:first-child{color:#d0574f}
+.cal-day{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 0 8px;border-radius:14px;text-decoration:none;color:var(--mut);font-size:15px;font-weight:500;min-height:52px;border:1.5px solid transparent;background:none;font-family:inherit;cursor:default}
+a.cal-day,button.cal-day{color:var(--ink);font-weight:750;cursor:pointer}
+.cal-day .n{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;line-height:1}
+.cal-day[aria-current] .n{background:var(--ink);color:var(--bg)}
+.cal-day[aria-pressed=true]{border-color:var(--ink)}
+.cal-dots{display:flex;gap:2px;justify-content:center;flex-wrap:wrap;max-width:44px;min-height:6px}
+.cal-dots i{width:6px;height:6px;border-radius:50%;background:var(--gc);box-shadow:inset 0 0 0 1px var(--hair)}
+:root[data-theme=dark] .cal-dots i{box-shadow:none}
+.cal-legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin:12px 0 0;font-size:12.5px;color:var(--mut)}
+.cal-legend span{display:inline-flex;align-items:center;gap:5px}
+.cal-legend i{width:8px;height:8px;border-radius:50%;background:var(--gc);box-shadow:inset 0 0 0 1px var(--hair)}
+.cal-pick{margin-top:14px}
+.cal-pick .past li:first-child{border-top:0}
 .past{list-style:none;margin:0;padding:0}
 .past li{position:relative;border-top:1px solid var(--line)}
 .past li>a{display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;padding:14px 0;text-decoration:none}
@@ -112,7 +133,7 @@ h3.lbl a{font-size:14px;font-weight:600;color:var(--mut);text-decoration:none}
 .hero p{margin:0;font-size:15.5px;line-height:1.7;max-width:34em}
 .tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:12px 18px;scroll-padding-inline:18px;border-bottom:1px solid var(--line)}.tabs::-webkit-scrollbar{display:none}
 .tabs a{flex:1 0 auto;min-width:76px;text-align:center;text-decoration:none;font-weight:700;font-size:15px;border-radius:99px;padding:10px 16px;border:1.5px solid var(--ink);white-space:nowrap}
-.tabs a[aria-current]{background:var(--c);border-color:var(--c);color:var(--on)}
+.tabs a[aria-current]{background:var(--c);border-color:var(--ink);color:var(--on)}
 .body{padding-top:8px;font-size:16.5px;line-height:1.8}
 .body p{margin:0 0 1em;white-space:pre-line}
 .body h3{font-size:22px;line-height:1.35;letter-spacing:-.02em;margin:1.9em 0 .6em;font-weight:800}
@@ -661,7 +682,64 @@ function entryStories(entry) {
   for (const item of entry.stories || []) if (item?.title) out.push({key: item.key, genre: GKEY[item.genre] ? item.genre : '국제', title: item.title});
   return out.map((item, i) => [item, i]).sort((a, b) => (GORDER[a[0].genre] - GORDER[b[0].genre]) || (a[1] - b[1])).map(([item]) => item);
 }
-function pastList(parent, entries, withBookmarks, onlyGenre) {
+const CAL_MODE = 'open';
+function calendar(parent, entries, current) {
+  const byDate = new Map(entries.map(entry => [entry.date, entry]));
+  const months = [...new Set(entries.map(entry => entry.date.slice(0, 7)))].sort();
+  if (!months.length) return;
+  let month = (current && byDate.has(current) ? current : entries[0].date).slice(0, 7);
+  let picked = CAL_MODE === 'pick' ? (current && byDate.has(current) ? current : entries[0].date) : null;
+  const box = div(parent, 'cal');
+  const head = div(box, 'cal-head');
+  const prev = add(head, 'button', '');
+  const title = add(head, 'b', '');
+  const next = add(head, 'button', '');
+  for (const [button, text, path] of [[prev, '이전 달', 'm15 6-6 6 6 6'], [next, '다음 달', 'm9 6 6 6-6 6']]) {
+    button.type = 'button'; button.className = 'ib'; button.setAttribute('aria-label', text);
+    button.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+  }
+  const grid = div(box, 'cal-grid');
+  const legend = div(box, 'cal-legend');
+  for (const [name] of GENRES) { const span = add(legend, 'span', ''); paint(add(span, 'i', ''), name); add(span, 'span', name); }
+  const pick = CAL_MODE === 'pick' ? div(box, 'cal-pick') : null;
+  const showPick = () => { if (!pick) return; pick.replaceChildren(); if (picked && byDate.has(picked)) pastList(pick, [byDate.get(picked)], false, null, true); };
+  const draw = () => {
+    grid.replaceChildren();
+    title.textContent = `${+month.slice(0, 4)}년 ${+month.slice(5)}월`;
+    const i = months.indexOf(month);
+    prev.disabled = i <= 0; next.disabled = i < 0 || i >= months.length - 1;
+    for (const w of '일월화수목금토') add(grid, 'span', w).className = 'w';
+    const [y, m] = [+month.slice(0, 4), +month.slice(5)];
+    const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+    const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    for (let k = 0; k < first; k++) add(grid, 'span', '');
+    for (let day = 1; day <= days; day++) {
+      const d = `${month}-${String(day).padStart(2, '0')}`;
+      const entry = byDate.get(d);
+      let cell;
+      if (!entry) cell = add(grid, 'span', '');
+      else if (CAL_MODE === 'pick') {
+        cell = add(grid, 'button', ''); cell.type = 'button';
+        cell.setAttribute('aria-pressed', String(d === picked));
+        cell.addEventListener('click', () => { picked = d; draw(); showPick(); });
+      } else cell = link(grid, dayHref(d));
+      cell.classList.add('cal-day');
+      add(cell, 'span', String(day)).className = 'n';
+      if (d === current) cell.setAttribute('aria-current', 'date');
+      const dots = div(cell, 'cal-dots');
+      if (entry) {
+        const genres = [...new Set(entryStories(entry).map(item => item.genre))];
+        for (const name of genres) paint(add(dots, 'i', ''), name);
+        cell.setAttribute('aria-label', `${+d.slice(5, 7)}월 ${day}일 브리핑: ${genres.join(', ')}`);
+      }
+    }
+  };
+  prev.addEventListener('click', () => { month = months[months.indexOf(month) - 1]; draw(); });
+  next.addEventListener('click', () => { month = months[months.indexOf(month) + 1]; draw(); });
+  draw(); showPick();
+  return box;
+}
+function pastList(parent, entries, withBookmarks, onlyGenre, allTitles) {
   const list = add(parent, 'ul', '');
   list.className = 'past';
   for (const entry of entries) {
@@ -672,7 +750,7 @@ function pastList(parent, entries, withBookmarks, onlyGenre) {
     const day = div(row, 'd', String(+entry.date.slice(8)));
     add(day, 'small', `${+entry.date.slice(5, 7)}월 ${WD(entry.date)}`);
     const titles = div(row, 't');
-    const shown = onlyGenre ? items : items.slice(0, 3);
+    const shown = onlyGenre || allTitles ? items : items.slice(0, 3);
     for (const item of shown) {
       const line = add(titles, 'span', '');
       gchip(line, item.genre);
@@ -730,7 +808,7 @@ function dayHome(d, issue, entries, latest) {
     const head = add(app, 'h3', '지난 브리핑 ');
     head.className = 'lbl';
     link(head, B, '전체 보기');
-    pastList(app, others.slice(0, 10), false);
+    calendar(app, entries, d);
   }
 }
 function tabs(items, current) {
@@ -848,6 +926,7 @@ try {
         });
       }
     }
+    if (!searchTerms.length && entries.length) calendar(app, entries, null);
     pastList(app, matches, true);
     if (skipped) status.textContent = '일부 브리핑을 불러오지 못했습니다.';
     else if (matches.length) status.remove();
