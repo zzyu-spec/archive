@@ -803,19 +803,19 @@ function dayHome(d, issue, entries, latest) {
   deck.setAttribute('aria-label', `${today ? '오늘' : '이날'}의 소식 ${items.length}개`);
   items.forEach((item, i) => { const card = storyCard(deck, d, item, false); if (items.length > 1) add(card, 'small', `${i + 1} / ${items.length}`).className = 'count'; });
   if (parts.ok && parts.pre) renderBody(div(app, 'pre reader-copy'), parts.pre);
-  if (glossary.size) {
-    const head = add(app, 'h3', (today ? '오늘의' : '이날의') + ' 용어 ');
-    head.className = 'lbl';
-    link(head, secHref(d, 'terms'), '전체 보기');
-    const chips = div(app, 'chips');
-    for (const [name, definition] of orderedTerms(items)) addTermButton(chips, name, definition, termGenre.get(name));
-  }
   const others = entries.filter(x => x.date !== d);
   if (others.length) {
     const head = add(app, 'h3', '지난 브리핑 ');
     head.className = 'lbl';
     link(head, B, '전체 보기');
     calendar(app, entries, d);
+  }
+  if (glossary.size) {
+    const head = add(app, 'h3', (today ? '오늘의' : '이날의') + ' 용어 ');
+    head.className = 'lbl';
+    link(head, secHref(d, 'terms'), '전체 보기');
+    const chips = div(app, 'chips');
+    for (const [name, definition] of orderedTerms(items)) addTermButton(chips, name, definition, termGenre.get(name));
   }
 }
 function tabs(items, current) {
