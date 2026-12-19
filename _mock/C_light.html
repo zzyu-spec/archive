@@ -1,0 +1,164 @@
+<!DOCTYPE html><html lang="ko" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#171717;--mut:#6b6b6b;--line:#e6e6e6;--soft:#f4f4f2;--rule:#17171717;
+--panel:#f3f3f2;--panel2:#e8e8e6;--on:#171717;--dot:#171717;--hair:#17171733;
+--pol:#f9d4e2;--polb:#fceaf0;--pola:#f9d4e2;--eco:#bdeedc;--ecob:#def6ee;--ecoa:#bdeedc;--soc:#fddcc2;--socb:#feeee0;--soca:#fddcc2;--int:#c9ddf5;--intb:#e4eefa;--inta:#c9ddf5;
+--sci:#faefbf;--scib:#fcf7df;--scia:#faefbf;--cul:#ddd1f8;--culb:#eee8fc;--cula:#ddd1f8;--spo:#d5ecc4;--spob:#eaf6e2;--spoa:#d5ecc4;
+--c:var(--int);--cb:var(--intb);--ca:var(--inta)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#171717;--ink:#f2f2f2;--mut:#a3a3a3;--line:#2e2e2e;--soft:#222;--rule:#ffffff1c;--panel:#222222;--panel2:#2e2e2e;--on:#f2f2f2;--dot:#ffffff;--hair:#ffffff2e;
+--pol:#532d3b;--polb:#352229;--eco:#2d5345;--ecob:#22352e;--soc:#533d2d;--socb:#352a22;--int:#2d3e53;--intb:#222a35;--sci:#534c2d;--scib:#353122;--cul:#382d53;--culb:#282235;--spo:#3d532d;--spob:#2a3522}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-right)) 64px max(18px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:10px;padding:16px 0 14px}
+.logo{font-size:24px;font-weight:900;letter-spacing:-.04em;text-decoration:none;margin-right:auto}
+.ib{width:40px;height:40px;flex:none;border-radius:50%;border:1.5px solid var(--ink);background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;text-decoration:none}
+.ib svg{width:18px;height:18px}
+.theme-sun,:root[data-theme=dark] .theme-moon{display:none}
+:root[data-theme=dark] .theme-sun{display:block}
+.member-status{font-size:13px;color:var(--mut);margin:0 0 8px}
+.member-status:empty{display:none}
+#status{color:var(--mut);font-size:15px}
+h1{font-size:clamp(26px,7.4vw,34px);line-height:1.22;letter-spacing:-.04em;margin:0 0 20px;font-weight:850}
+h1.ht{font-size:26px;line-height:1.25;letter-spacing:-.03em;margin:10px 0 0}
+.dateline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 18px;min-height:40px}
+.date{font-size:15px;color:var(--mut);font-weight:500}
+.back2{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:15px;text-decoration:none;color:var(--mut)}
+.member-icon{display:grid;place-items:center;width:36px;height:36px;flex:none;padding:0;border:1.5px solid var(--line);border-radius:50%;background:none;color:var(--ink);cursor:pointer}
+.member-icon svg{width:16px;height:16px}
+.bookmark-icon[aria-pressed=true]{border-color:var(--ink)}
+.bookmark-icon[aria-pressed=true] svg{fill:currentColor}
+.block{position:relative;display:block;text-decoration:none;color:var(--on);background:var(--c);border-radius:22px;padding:22px 22px 20px;margin-bottom:12px;overflow:hidden}
+.block::after{content:"";position:absolute;right:-10px;top:-10px;width:150px;height:110px;background:radial-gradient(circle,var(--dot) 1.6px,transparent 2px) 0 0/12px 12px;opacity:.16;-webkit-mask:linear-gradient(225deg,#000 20%,transparent 75%);mask:linear-gradient(225deg,#000 20%,transparent 75%)}
+.chip{display:inline-block;font-size:13px;font-weight:700;background:#171717;color:#fff;border-radius:99px;padding:3px 11px;line-height:1.6}
+.block h2{font-size:clamp(22px,6.2vw,27px);line-height:1.28;letter-spacing:-.03em;margin:14px 0 10px;font-weight:800}
+.block p{margin:0;font-size:15px;line-height:1.65}
+.more{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1.5px solid var(--hair);font-weight:700;font-size:15px}
+.pre{font-size:14px;color:var(--mut);background:var(--soft);border-radius:14px;padding:12px 14px;margin:4px 0 0}
+.pre p{margin:0}
+h3.lbl{font-size:19px;font-weight:800;margin:32px 0 12px;letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:baseline}
+h3.lbl a{font-size:14px;font-weight:600;color:var(--mut);text-decoration:none}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:18px;padding-bottom:6px;margin:0 -18px;padding-inline:18px;scrollbar-width:none}
+.chips .term-button{flex:none;scroll-snap-align:start;border:0;background:var(--gc,var(--panel));color:var(--on);border-radius:99px;padding:8px 15px;font-weight:600;font-size:15px;cursor:pointer;min-height:44px;text-decoration:none}
+.past{list-style:none;margin:0;padding:0}
+.past li{position:relative;border-top:1px solid var(--line)}
+.past li>a{display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;padding:14px 0;text-decoration:none}
+.past li:has(.bookmark-icon)>a{padding-right:46px}
+.past li>.bookmark-icon{position:absolute;right:0;top:12px}
+.past .d{font-size:30px;font-weight:850;line-height:1;letter-spacing:-.04em}
+.past .d small{display:block;font-size:12px;font-weight:500;color:var(--mut);margin-top:6px;letter-spacing:0}
+.past .t{font-size:15px;line-height:1.5}
+.past .t>span{display:flex;gap:8px;align-items:baseline}
+.past .t>span+span{margin-top:5px}
+.past .t b{font-weight:500}
+.past .t .gchip{flex:none;width:58px;text-align:center;padding-inline:0;transform:translateY(-1px)}
+.search{display:flex;gap:8px;margin:16px 0 18px}
+.search input{flex:1;appearance:none;-webkit-appearance:none;border:1.5px solid var(--ink);border-radius:99px;background:none;padding:9px 16px;min-height:44px}
+.search button{border:0;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:700;padding:0 18px;min-height:44px;cursor:pointer}
+.hero{background:var(--c);color:var(--on);margin:0 -18px;padding:8px 18px 26px;position:relative;overflow:hidden}
+.hero .back{display:inline-flex;align-items:center;gap:6px;font-weight:700;text-decoration:none;min-height:44px;font-size:15px}
+.hero h1{margin:12px 0 14px}
+.hero p{margin:0;font-size:15.5px;line-height:1.7;max-width:34em}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 -18px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.tabs a{text-align:center;text-decoration:none;font-weight:700;font-size:15px;border-radius:99px;padding:10px 0;border:1.5px solid var(--ink)}
+.tabs a[aria-current]{background:var(--c);border-color:var(--c);color:var(--on)}
+.body{padding-top:8px;font-size:16.5px;line-height:1.8}
+.body p{margin:0 0 1em;white-space:pre-line}
+.body h3{font-size:22px;line-height:1.35;letter-spacing:-.02em;margin:1.9em 0 .6em;font-weight:800}
+.body h4,.body .reading-subhead{font-size:20px;line-height:1.35;letter-spacing:-.02em;margin:1.9em 0 .6em;font-weight:800}
+.body strong{font-weight:700;background:linear-gradient(transparent 64%,var(--cb) 64%)}
+.body a{text-underline-offset:3px}
+.body figure{margin:1.4em 0}.body img{max-width:100%;border-radius:14px}
+.body figcaption{font-size:13px;color:var(--mut)}
+.term-button{display:inline;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.number-token{white-space:nowrap;overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums}
+.table-frame{overflow-x:auto;margin:1.4em 0;background:var(--cb);border-radius:18px;padding:4px 18px 6px;-webkit-overflow-scrolling:touch}
+.table-frame table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.55;font-variant-numeric:tabular-nums}
+.table-frame th,.table-frame td{padding:13px 14px 13px 0;text-align:left;vertical-align:top}
+.table-frame th:last-child,.table-frame td:last-child{padding-right:0}
+.table-frame th{font-size:13px;font-weight:700;color:var(--mut);padding-top:14px;padding-bottom:10px;border-bottom:1.5px solid var(--ink)}
+.table-frame td{border-bottom:1px solid var(--rule)}
+.table-frame tr:last-child td{border-bottom:0}
+.table-frame td:first-child{font-weight:700;min-width:5.5em}
+.table-frame .n{text-align:right}
+.table-frame td.n{font-weight:800;font-size:16px}
+.briefing-chart{margin:1.4em 0;padding:18px;background:#171717;color:#fff;border-radius:18px;border:1px solid var(--line)}
+.briefing-chart figcaption{font-weight:700;font-size:15px;color:#fff}
+.briefing-chart ul{padding:0;margin:12px 0 0;list-style:none}
+.briefing-chart li{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;align-items:center;gap:10px;margin:9px 0;font-size:14px}
+.chart-track{height:14px;position:relative;background:#ffffff1a;border-radius:3px;overflow:hidden}
+.chart-track.signed::after{content:'';position:absolute;left:50%;top:0;bottom:0;border-left:1px solid #ffffff66}
+.chart-bar{position:absolute;top:0;height:100%;background:var(--ca)}
+.chart-bar.negative{background:#f2a28f}
+.briefing-chart .number-token{font-weight:700}
+.briefing-flow,.briefing-calc{margin:1.4em 0;background:var(--cb);border-radius:18px;padding:18px}
+.briefing-flow h4,.briefing-calc h4{margin:0 0 12px;font-size:16px;line-height:1.4}
+.flow-step{background:var(--bg);border-radius:12px;padding:11px 14px;font-size:15px;line-height:1.55}
+.flow-arrow{text-align:center;font-weight:800;color:var(--mut);line-height:1;padding:6px 0}
+.briefing-calc label{display:block;font-size:14px;font-weight:600}
+.briefing-calc input{display:block;width:100%;margin:10px 0 4px;accent-color:#171717;height:28px}
+:root[data-theme=dark] .briefing-calc input{accent-color:#f2f2f2}
+.calc-result{margin:6px 0 2px;font-size:28px;font-weight:850;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.briefing-calc p{margin:0;font-size:14px;color:var(--mut)}
+.briefing-calc .calc-note{margin-top:6px;font-size:13px}
+.english-card{background:#171717;color:#f2f2f2;border-radius:20px;padding:20px;margin:2em 0 1.2em;border:1px solid var(--line)}
+.english-card h4{margin:0 0 12px;font-size:17px;color:var(--ca)}
+.english-card p{margin:0 0 12px}
+.english-original{background:#2a2a2a;border-radius:12px;padding:12px 14px;font-size:16.5px;line-height:1.55}
+.english-original [lang=en]{font-weight:600}
+.english-explanation{color:#cfcfcf;font-size:15px}
+.language-label{display:block;font-size:12.5px;font-weight:700;color:#a3a3a3;margin-bottom:2px}
+.english-card strong{background:none;color:var(--ca)}
+.expression-group{margin:14px 0 0;border-top:1px solid #333;padding-top:10px}
+.expression-list{list-style:none;padding:0;margin:4px 0 0}
+.expression-list li{padding:8px 0;border-bottom:1px solid #333;font-size:15px}
+.source-list{margin:1.6em 0 0;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55}
+.source-list summary{font-weight:700;cursor:pointer}
+.source-list[open] summary{margin-bottom:8px}
+.source-list p{margin:0 0 6px}
+.short-answer{background:var(--cb);border-radius:14px;padding:12px 14px}
+.answer-label{display:block;font-size:12.5px;font-weight:700;color:var(--mut)}
+.next{display:block;margin-top:28px;text-decoration:none;color:var(--on);background:var(--c);border-radius:20px;padding:18px 20px}
+.next.to-terms{background:var(--panel);color:var(--ink)}
+.next small{font-weight:700;font-size:13px}.next b{display:block;font-size:19px;line-height:1.35;margin-top:4px}
+.term-list{display:grid;gap:10px;padding-top:16px}
+.term-card{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:start;background:var(--panel);border-radius:16px;padding:15px 16px}
+.term-card .gchip{width:58px;text-align:center;padding-inline:0;margin-top:3px}
+.term-card b{display:block;font-size:17.5px;line-height:1.4}.term-card small{display:block;color:var(--mut);font-size:13px;margin:2px 0 0}
+.term-card p{margin:4px 0 0;font-size:15px;line-height:1.65;color:var(--mut)}
+.gchip{display:inline-block;font-size:12.5px;font-weight:700;line-height:1;padding:6px 10px;border-radius:99px;background:var(--gc);color:#171717;white-space:nowrap}
+:root[data-theme=dark] .gchip{color:var(--gt)}
+:root[data-theme=dark] .chip{background:var(--ca);color:#171717}
+.term-note{position:fixed;z-index:30;display:flex;background:#171717;color:#fff;border-radius:14px;box-shadow:0 8px 24px #0004;font-size:14.5px;line-height:1.55;border:1px solid #333}
+.term-note[hidden]{display:none}
+.term-note-content{padding:12px 14px;overflow:auto;overflow-wrap:anywhere}
+.term-note-content strong{color:var(--ca);font-size:14px}
+.term-note-content p{margin:4px 0 0}
+:focus-visible{outline:2.5px solid var(--ink);outline-offset:2px}
+
+.mock{max-width:390px;margin:0 auto;padding:0 18px 40px}
+.mock .chips,.mock .gfilter{margin:0 -18px}
+.ib{font-size:16px}
+.block.cmp{padding:18px 20px 16px}.block.cmp h2{font-size:21px;margin:10px 0 0}.block.cmp .more{margin-top:12px;padding-top:10px}
+.gfilter{display:flex;gap:7px;overflow-x:auto;padding:2px 18px 10px;scrollbar-width:none}
+.gf{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:0 13px;border-radius:99px;font-size:14px;font-weight:700;background:var(--gc,var(--panel));color:var(--on)}
+.gf em{font-style:normal;font-weight:600;font-size:12.5px;opacity:.6}
+.gf.on{background:var(--ink);color:var(--bg)}
+.gf.zero{background:none;border:1.5px dashed var(--line);color:var(--mut)}
+.shelf{margin:26px 0 0}.shelf h3{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;margin:0 0 10px}
+.shelf h3 em{font-style:normal;font-size:13px;color:var(--mut);font-weight:600}.shelf h3 a{margin-left:auto;font-size:14px;font-weight:600;color:var(--mut)}
+.row{display:flex;gap:10px;overflow-x:auto;margin:0 -18px;padding:0 18px 4px;scrollbar-width:none}
+.card{flex:none;width:236px;background:var(--c);color:var(--on);border-radius:18px;padding:15px 16px 14px;display:flex;flex-direction:column;min-height:150px}
+.card small{font-size:12.5px;font-weight:700;opacity:.65}.card b{display:block;font-size:16.5px;line-height:1.4;margin-top:6px;letter-spacing:-.02em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--c);color:var(--on);border-radius:18px;padding:14px 15px 15px;min-height:118px;display:flex;flex-direction:column}
+.tile .n{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:17px}
+.tile .n em{font-style:normal;font-size:13px;font-weight:700;opacity:.6}
+.tile p{margin:auto 0 0;font-size:13.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile.zero{background:var(--panel);color:var(--mut)}.tile.zero p{opacity:.8}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+</style></head><body><div class="mock"><header><a class="logo">척척.</a><span class="ib">⌕</span><span class="ib">☾</span><span class="ib">◯</span></header>
+<h1 class="ht">데일리 브리핑</h1><div class="dateline"><time class="date">2026년 12월 19일 토요일</time></div>
+<a class="block cmp" style="--c:var(--eco);--cb:var(--ecob);--ca:var(--ecoa);--gc:var(--eco);--gt:var(--ecoa)"><span class="chip">경제</span><h2>일본은행, 기준금리 1.5%로 인상</h2><div class="more"><span>본문 읽기</span><span>→</span></div></a><a class="block cmp" style="--c:var(--int);--cb:var(--intb);--ca:var(--inta);--gc:var(--int);--gt:var(--inta)"><span class="chip">국제</span><h2>유럽연합·인도 자유무역협정 서명</h2><div class="more"><span>본문 읽기</span><span>→</span></div></a><h3 class="lbl">오늘의 용어 <a>전체 보기</a></h3><div class="chips"><span class="term-button" style="--c:var(--eco);--cb:var(--ecob);--ca:var(--ecoa);--gc:var(--eco);--gt:var(--ecoa)">일본은행(BOJ, Bank of Japan)</span><span class="term-button" style="--c:var(--eco);--cb:var(--ecob);--ca:var(--ecoa);--gc:var(--eco);--gt:var(--ecoa)">무담보 콜금리(익일물)</span><span class="term-button" style="--c:var(--eco);--cb:var(--ecob);--ca:var(--ecoa);--gc:var(--eco);--gt:var(--ecoa)">기초 물가</span><span class="term-button" style="--c:var(--int);--cb:var(--intb);--ca:var(--inta);--gc:var(--int);--gt:var(--inta)">유럽연합(EU, European Union)</span><span class="term-button" style="--c:var(--int);--cb:var(--intb);--ca:var(--inta);--gc:var(--int);--gt:var(--inta)">자유무역협정(FTA, Free Trade Agreement)</span><span class="term-button" style="--c:var(--int);--cb:var(--intb);--ca:var(--inta);--gc:var(--int);--gt:var(--inta)">할당량(쿼터)</span><span class="term-button" style="--c:var(--int);--cb:var(--intb);--ca:var(--inta);--gc:var(--int);--gt:var(--inta)">유럽의회 동의</span></div><h3 class="lbl">분야별로 보기</h3><div class="grid"><div class="tile" style="--c:var(--pol);--cb:var(--polb);--ca:var(--pola);--gc:var(--pol);--gt:var(--pola)"><div class="n">정치<em>3</em></div><p>이재명 대통령·트럼프 대통령, 마러라고에서 네 번째 정상회담</p></div><div class="tile" style="--c:var(--eco);--cb:var(--ecob);--ca:var(--ecoa);--gc:var(--eco);--gt:var(--ecoa)"><div class="n">경제<em>17</em></div><p>일본은행, 기준금리 1.5%로 인상</p></div><div class="tile" style="--c:var(--soc);--cb:var(--socb);--ca:var(--soca);--gc:var(--soc);--gt:var(--soca)"><div class="n">사회<em>2</em></div><p>영국, 16세 미만 SNS 이용 제한 추진</p></div><div class="tile" style="--c:var(--int);--cb:var(--intb);--ca:var(--inta);--gc:var(--int);--gt:var(--inta)"><div class="n">국제<em>10</em></div><p>유럽연합·인도 자유무역협정 서명</p></div><div class="tile" style="--c:var(--sci);--cb:var(--scib);--ca:var(--scia);--gc:var(--sci);--gt:var(--scia)"><div class="n">IT·과학<em>2</em></div><p>유엔 인권최고대표, 인공지능 규제 촉구</p></div><div class="tile zero" style="--c:var(--cul);--cb:var(--culb);--ca:var(--cula);--gc:var(--cul);--gt:var(--cula)"><div class="n">문화<em>0</em></div><p>아직 소식이 없어요</p></div><div class="tile zero" style="--c:var(--spo);--cb:var(--spob);--ca:var(--spoa);--gc:var(--spo);--gt:var(--spoa)"><div class="n">스포츠<em>0</em></div><p>아직 소식이 없어요</p></div></div><h3 class="lbl">지난 브리핑 <a>전체 보기</a></h3><ul class="past"><li><a><div class="d">18<small>12월 금</small></div><div class="t"><span><span class="gchip" style="--c:var(--eco);--cb:var(--ecob);--ca:var(--ecoa);--gc:var(--eco);--gt:var(--ecoa)">경제</span><b>영란은행 기준금리 4% 동결(5 대 4), 유럽중앙은행은 2.75%로 인상</b></span><span><span class="gchip" style="--c:var(--int);--cb:var(--intb);--ca:var(--inta);--gc:var(--int);--gt:var(--inta)">국제</span><b>미국 의회, 트럼프 대통령의 엡스타인 파일법 거부권 무효화</b></span></div></a></li><li><a><div class="d">17<small>12월 목</small></div><div class="t"><span><span class="gchip" style="--c:var(--eco);--cb:var(--ecob);--ca:var(--ecoa);--gc:var(--eco);--gt:var(--ecoa)">경제</span><b>영국 11월 소비자물가 3.6% 유지, 오늘 밤 영란은행 금리 결정</b></span><span><span class="gchip" style="--c:var(--pol);--cb:var(--polb);--ca:var(--pola);--gc:var(--pol);--gt:var(--pola)">정치</span><b>이재명 대통령·트럼프 대통령, 마러라고에서 네 번째 정상회담</b></span></div></a></li><li><a><div class="d">16<small>12월 수</small></div><div class="t"><span><span class="gchip" style="--c:var(--eco);--cb:var(--ecob);--ca:var(--ecoa);--gc:var(--eco);--gt:var(--ecoa)">경제</span><b>미국 11월 생산자물가 0.1% 하락, 1년 전보다는 5.7% 상승</b></span><span><span class="gchip" style="--c:var(--int);--cb:var(--intb);--ca:var(--inta);--gc:var(--int);--gt:var(--inta)">국제</span><b>러시아와 우크라이나, 연말연시 세 차례 휴전 합의</b></span></div></a></li></ul></div></body></html>
