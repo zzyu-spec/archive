@@ -122,6 +122,7 @@ a.cal-day,button.cal-day{color:var(--ink);font-weight:750;cursor:pointer}
 .past .t>span{display:flex;gap:8px;align-items:baseline}
 .past .t>span+span{margin-top:5px}
 .past .t b{font-weight:500}
+.past .t .ts{display:flex;flex-direction:column;gap:5px;min-width:0}
 .past .t em{display:block;font-style:normal;font-size:13px;color:var(--mut);margin:6px 0 0 66px}
 .past .t .gchip{flex:none;width:58px;text-align:center;padding-inline:0;transform:translateY(-1px)}
 .search{display:flex;gap:8px;margin:16px 0 18px}
@@ -751,9 +752,15 @@ function pastList(parent, entries, withBookmarks, onlyGenre, allTitles) {
     add(day, 'small', `${+entry.date.slice(5, 7)}월 ${WD(entry.date)}`);
     const titles = div(row, 't');
     const shown = onlyGenre || allTitles ? items : items.slice(0, 3);
+    let line = null, last = null;
     for (const item of shown) {
-      const line = add(titles, 'span', '');
-      gchip(line, item.genre);
+      if (item.genre !== last) {
+        line = add(titles, 'span', '');
+        gchip(line, item.genre);
+        line = add(line, 'span', '');
+        line.className = 'ts';
+        last = item.genre;
+      }
       add(line, 'b', item.title);
     }
     if (items.length > shown.length) add(titles, 'em', `외 ${items.length - shown.length}개 소식`);
