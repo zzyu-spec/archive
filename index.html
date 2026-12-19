@@ -113,6 +113,7 @@ a.cal-day,button.cal-day{color:var(--ink);font-weight:750;cursor:pointer}
 .cal-pick .past li:first-child{border-top:0}
 .week{margin:2px 0 6px}
 .week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.week-strip .cal-day{min-height:0;padding:6px 0}
 .week-strip .w{font-size:12px;font-weight:600;color:var(--mut);padding:2px 0 4px}
 .week-cards{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:2px 18px 4px;scroll-padding-inline:18px;scroll-snap-type:x mandatory}.week-cards::-webkit-scrollbar{display:none}
 .wcard{flex:none;scroll-snap-align:start;width:84px;border:1.5px solid var(--line);border-radius:18px;background:none;color:var(--ink);font-family:inherit;padding:12px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
@@ -725,7 +726,6 @@ function weekView(parent, entries, current) {
         const cell = add(body, 'button', ''); cell.type = 'button'; cell.className = 'cal-day';
         cell.setAttribute('aria-pressed', String(entry.date === picked));
         add(cell, 'span', String(+entry.date.slice(8))).className = 'n';
-        dotsFor(cell, entry);
         cell.addEventListener('click', () => { picked = entry.date; draw(); showPick(); });
       }
     } else if (WEEK_MODE === 'cards') {
