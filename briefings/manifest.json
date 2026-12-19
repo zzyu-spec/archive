@@ -1,16 +1,28 @@
 {
-  "name": "모닝 브리핑",
-  "short_name": "모닝 브리핑",
+  "name": "척척",
+  "short_name": "척척",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#faf6ef",
-  "theme_color": "#faf6ef",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

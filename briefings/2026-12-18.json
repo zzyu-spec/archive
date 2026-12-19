@@ -10,5 +10,22 @@
     "the worst possible thing": "possible이 worst를 꾸며 '있을 수 있는 것 중 가장 나쁜'이라는 강조 표현",
     "add up to": "여러 가지가 모여 결국 ~이 되다",
     "back-to-back": "연달아, 연속으로(11월에 이어 12월에도)"
+  },
+  "genre": {
+    "cur": "국제",
+    "eco": "경제"
+  },
+  "termGenre": {
+    "거부권(veto)": "국제",
+    "거부권 무효화(override)": "국제",
+    "제2 엡스타인 파일 투명성법(Epstein Files Transparency Act)": "국제",
+    "미국 법무부(DOJ, Department of Justice)": "국제",
+    "영란은행(BoE, Bank of England)": "경제",
+    "통화정책위원회(MPC, Monetary Policy Committee)": "경제",
+    "기준금리(Bank Rate)": "경제",
+    "유럽중앙은행(ECB, European Central Bank)": "경제",
+    "예금금리(deposit facility rate)": "경제",
+    "2차 효과(second-round effects)": "경제",
+    "%p(퍼센트포인트)": "경제"
   }
 }

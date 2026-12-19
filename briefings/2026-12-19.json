@@ -10,5 +10,18 @@
     "one of the most important": "가장 중요한 것들 가운데 하나",
     "encourage A to remain": "A가 계속 ~에 머물도록 유도하다",
     "at around": "~ 안팎에서"
+  },
+  "genre": {
+    "cur": "국제",
+    "eco": "경제"
+  },
+  "termGenre": {
+    "유럽연합(EU, European Union)": "국제",
+    "자유무역협정(FTA, Free Trade Agreement)": "국제",
+    "할당량(쿼터)": "국제",
+    "유럽의회 동의": "국제",
+    "일본은행(BOJ, Bank of Japan)": "경제",
+    "무담보 콜금리(익일물)": "경제",
+    "기초 물가": "경제"
   }
 }
