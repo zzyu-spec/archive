@@ -78,12 +78,6 @@ h1.ht{font-size:26px;line-height:1.25;letter-spacing:-.03em;margin:10px 0 0}
 .chip{display:inline-block;font-size:13px;font-weight:700;background:#171717;color:#fff;border-radius:99px;padding:3px 11px;line-height:1.6}
 .block h2{font-size:clamp(22px,6.2vw,27px);line-height:1.28;letter-spacing:-.03em;margin:14px 0 10px;font-weight:800}
 .block p{margin:0;font-size:15px;line-height:1.65}
-.block.cmp{padding:18px 20px 16px}.block.cmp h2{font-size:21px;margin:10px 0 0}.block.cmp .more{margin-top:12px;padding-top:10px}
-.srows{border-top:1px solid var(--line)}
-.srow{display:flex;align-items:baseline;gap:10px;padding:14px 2px;border-bottom:1px solid var(--line);text-decoration:none;min-height:52px}
-.srow .gchip{flex:none;width:58px;text-align:center;padding-inline:0;transform:translateY(-1px)}
-.srow b{flex:1;font-size:16px;line-height:1.45;font-weight:600;letter-spacing:-.01em}
-.srow i{flex:none;font-style:normal;font-weight:700;color:var(--mut)}
 h3.lbl small{font-size:14px;font-weight:600;color:var(--mut);margin-right:auto;margin-left:6px}
 .deck{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:18px;margin:0 -18px 6px;padding:0 18px 4px;scrollbar-width:none}.deck::-webkit-scrollbar{display:none}
 .deck .block{flex:none;width:calc(100% - 28px);scroll-snap-align:start;margin:0;display:flex;flex-direction:column}
@@ -700,7 +694,7 @@ function setColor(key, genre) {
   paint(root, genre);
 }
 function storyCard(parent, d, item, compact) {
-  const block = paint(link(parent, secHref(d, item.text ? item.key : 'all'), '', compact ? 'block cmp' : 'block'), item.genre);
+  const block = paint(link(parent, secHref(d, item.text ? item.key : 'all'), '', 'block'), item.genre);
   add(block, 'span', item.genre).className = 'chip';
   add(block, 'h2', item.title);
   if (!compact && item.summary) add(block, 'p', item.summary);
@@ -709,14 +703,6 @@ function storyCard(parent, d, item, compact) {
   add(more, 'span', '→').setAttribute('aria-hidden', 'true');
   return block;
 }
-function storyRow(parent, d, item) {
-  const row = link(parent, secHref(d, item.text ? item.key : 'all'), '', 'srow');
-  gchip(row, item.genre);
-  add(row, 'b', item.title);
-  add(row, 'i', '→').setAttribute('aria-hidden', 'true');
-  return row;
-}
-const HOME = (params.get('home') || '').toLowerCase();
 function dayHome(d, issue, entries, latest) {
   const parts = sections(issue);
   const items = storyList(issue, entries.find(x => x.date === d));
@@ -728,25 +714,9 @@ function dayHome(d, issue, entries, latest) {
   time.dateTime = d;
   time.className = 'date';
   bookmark(line, d);
-  if (HOME === 'c') {
-    const deck = div(app, 'deck');
-    deck.setAttribute('aria-label', `${today ? '오늘' : '이날'}의 소식 ${items.length}개`);
-    items.forEach((item, i) => { const card = storyCard(deck, d, item, false); add(card, 'small', `${i + 1} / ${items.length}`).className = 'count'; });
-  } else if (HOME === 'a') {
-    for (const item of items) storyCard(app, d, item, false);
-  } else {
-    const legacy = items.filter(item => item.legacy);
-    const lead = legacy.length ? legacy : items.slice(0, 2);
-    for (const item of lead) storyCard(app, d, item, false);
-    const rest = items.filter(item => !lead.includes(item));
-    if (rest.length) {
-      const head = add(app, 'h3', `${today ? '오늘' : '이날'}의 다른 소식 `);
-      head.className = 'lbl';
-      add(head, 'small', `${rest.length}개`);
-      const box = div(app, 'srows');
-      for (const item of rest) storyRow(box, d, item);
-    }
-  }
+  const deck = div(app, 'deck');
+  deck.setAttribute('aria-label', `${today ? '오늘' : '이날'}의 소식 ${items.length}개`);
+  items.forEach((item, i) => { const card = storyCard(deck, d, item, false); if (items.length > 1) add(card, 'small', `${i + 1} / ${items.length}`).className = 'count'; });
   if (parts.ok && parts.pre) renderBody(div(app, 'pre reader-copy'), parts.pre);
   if (glossary.size) {
     const head = add(app, 'h3', (today ? '오늘의' : '이날의') + ' 용어 ');
@@ -767,8 +737,11 @@ function tabs(items, current) {
   const nav = add(app, 'nav', '');
   nav.className = 'tabs';
   nav.setAttribute('aria-label', '브리핑 나누기');
+  const seen = {};
   for (const item of [...items.filter(item => item.text), {key: 'terms', genre: ''}]) {
-    const a = link(nav, '#' + item.key, item.key === 'terms' ? '용어' : item.genre);
+    const n = item.genre ? (seen[item.genre] = (seen[item.genre] || 0) + 1) : 0;
+    const total = items.filter(other => other.text && other.genre === item.genre).length;
+    const a = link(nav, '#' + item.key, item.key === 'terms' ? '용어' : item.genre + (total > 1 ? ' ' + n : ''));
     if (item.genre) paint(a, item.genre);
     if (item.key === current) {
       a.setAttribute('aria-current', 'page');
