@@ -53,7 +53,7 @@
 --pol:#d6a8b9;--pola:#d6a8b9;--polb:#352229;--eco:#93c4b2;--ecoa:#93c4b2;--ecob:#22352e;--soc:#d6b496;--soca:#d6b496;--socb:#352a22;--int:#a3b8d3;--inta:#a3b8d3;--intb:#222a35;--sci:#d2c690;--scia:#d2c690;--scib:#353122;--cul:#b5a9d4;--cula:#b5a9d4;--culb:#282235;--spo:#aac598;--spoa:#aac598;--spob:#2a3522}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 a{color:inherit}
 button,input{font:inherit;color:inherit}
 .wrap{max-width:640px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-right)) 64px max(18px,env(safe-area-inset-left))}
@@ -238,7 +238,7 @@ a.cal-day,button.cal-day{color:var(--ink);font-weight:750;cursor:pointer}
 :root[data-theme=dark] .chips .term-button{background:var(--gc,var(--termhero))}
 .term-note{position:fixed;z-index:30;display:flex;background:#171717;color:#fff;border-radius:14px;box-shadow:0 8px 24px #0004;font-size:14.5px;line-height:1.55;border:1px solid #333}
 .term-note[hidden]{display:none}
-.term-note-content{padding:12px 14px;overflow:auto;overflow-wrap:anywhere}
+.term-note-content{padding:12px 14px;overflow:auto;overflow-wrap:break-word}
 .term-note-content strong{color:var(--ca);font-size:14px}
 .term-note-content p{margin:4px 0 0}
 :focus-visible{outline:2.5px solid var(--ink);outline-offset:2px}
