@@ -31,6 +31,7 @@ export const googleLogin = () => signInWithPopup(auth, new GoogleAuthProvider())
 export const emailLogin = (email, password) => signInWithEmailAndPassword(auth, email, password);
 export const logout = () => signOut(auth);
 export const validDate = date => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date);
+export const validKey = key => typeof key === 'string' && /^[a-z]{2,4}\d{0,2}$/.test(key);
 const prefix = user => 'morning-briefing:account:' + user.uid + ':';
 
 export function readRecord(user, date) {
@@ -41,10 +42,24 @@ export function saveRecord(user, date, fields) {
   if (!user || user.uid !== auth.currentUser?.uid || !validDate(date)) throw new Error('account-required');
   const key = prefix(user) + date;
   const next = {...readRecord(user, date), ...fields};
-  if (next.saved || next.readAt || next.note) localStorage.setItem(key, JSON.stringify(next));
+  if (Array.isArray(next.items)) next.items = [...new Set(next.items.filter(validKey))];
+  if (next.items && !next.items.length) delete next.items;
+  if (next.saved || next.readAt || next.note || next.items) localStorage.setItem(key, JSON.stringify(next));
   else localStorage.removeItem(key);
   window.dispatchEvent(new Event('morning-records-change'));
   return next;
+}
+export const isSaved = (user, date, item) => {
+  const record = readRecord(user, date);
+  return item ? (record.items || []).includes(item) : Boolean(record.saved);
+};
+export function toggleSaved(user, date, item, value) {
+  const record = readRecord(user, date);
+  if (!item) return saveRecord(user, date, {saved: value ?? !record.saved});
+  const items = new Set(record.items || []);
+  const on = value ?? !items.has(item);
+  if (on) items.add(item); else items.delete(item);
+  return saveRecord(user, date, {items: [...items]});
 }
 export function listRecords(user) {
   const base = prefix(user);
@@ -62,13 +77,13 @@ const bookmarkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 const renderedButtons = new Map();
 
 function updateBookmarks() {
-  for (const [button, date] of renderedButtons) {
+  for (const [button, [date, item]] of renderedButtons) {
     if (!button.isConnected) {
       renderedButtons.delete(button);
       continue;
     }
     let saved = false;
-    try { saved = Boolean(previousAccount && readRecord(previousAccount, date).saved); } catch {}
+    try { saved = Boolean(previousAccount && isSaved(previousAccount, date, item)); } catch {}
     const label = saved ? '북마크 해제' : '북마크 추가';
     button.setAttribute('aria-pressed', String(saved));
     button.setAttribute('aria-label', label);
@@ -76,14 +91,14 @@ function updateBookmarks() {
   }
 }
 
-export function addBookmark(parent, date) {
-  if (!validDate(date)) return;
+export function addBookmark(parent, date, item) {
+  if (!validDate(date) || (item && !validKey(item))) return;
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'member-icon bookmark-icon';
   button.innerHTML = bookmarkIcon;
   parent.append(button);
-  renderedButtons.set(button, date);
+  renderedButtons.set(button, [date, item]);
   updateBookmarks();
   button.addEventListener('click', async () => {
     try {
@@ -91,12 +106,13 @@ export function addBookmark(parent, date) {
       const user = account();
       if (!user) {
         const profile = new URL('profile/', base);
-        profile.searchParams.set('next', bookmarkPath + window.location.search);
+        profile.searchParams.set('next', bookmarkPath + window.location.search + window.location.hash);
         profile.searchParams.set('bookmark', date);
+        if (item) profile.searchParams.set('item', item);
         window.location.assign(profile);
         return;
       }
-      saveRecord(user, date, {saved:!readRecord(user, date).saved});
+      toggleSaved(user, date, item);
     } catch {
       document.getElementById('memberStatus').textContent = '북마크를 변경하지 못했습니다. 브라우저 저장 설정을 확인해 주세요.';
     }

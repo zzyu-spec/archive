@@ -1,4 +1,4 @@
-import {account, authReady, emailLogin, googleLogin, listRecords, logout, saveRecord, subscribe, validDate} from '../membership.js';
+import {account, authReady, emailLogin, googleLogin, listRecords, logout, toggleSaved, subscribe, validDate, validKey} from '../membership.js?v=2';
 
 const $ = id => document.getElementById(id);
 const status = $('profileStatus');
@@ -11,6 +11,8 @@ try {
   if (candidate.origin === site.origin && [site.pathname, site.pathname + 'briefings/'].includes(candidate.pathname)) returnTo = candidate;
 } catch {}
 let pendingBookmark = validDate(requestedBookmark) ? requestedBookmark : null;
+const requestedItem = params.get('item');
+const pendingItem = validKey(requestedItem) ? requestedItem : null;
 let entries = new Map();
 
 async function loadEntries() {
@@ -21,31 +23,52 @@ async function loadEntries() {
   entries = new Map(rows.filter(row => validDate(row.date)).sort((a,b) => b.date.localeCompare(a.date)).map(row => [row.date, row]));
 }
 
-function drawList(node, rows, placeholder) {
-  node.replaceChildren();
-  for (const row of rows) {
-    const item = document.createElement('li');
-    const link = document.createElement('a');
-    const info = entries.get(row.date);
-    const destination = new URL('briefings/', site);
-    destination.searchParams.set('date', row.date);
-    link.href = destination;
-    link.textContent = info ? row.date + ' ' + info.cur + ' / ' + info.eco : row.date;
-    item.append(link);
-    node.append(item);
+const shortDate = date => `${+date.slice(5, 7)}월 ${+date.slice(8)}일`;
+function savedRows(user) {
+  const rows = [];
+  for (const record of listRecords(user)) {
+    const info = entries.get(record.date);
+    for (const item of record.items || []) {
+      const story = (info?.stories || []).find(x => x.key === item);
+      rows.push({date: record.date, item, genre: story?.genre || '', title: story?.title || '기사'});
+    }
+    if (record.saved) rows.push({date: record.date, item: null, genre: '', title: shortDate(record.date) + ' 브리핑 전체'});
   }
-  if (!rows.length) {
-    const item = document.createElement('li');
-    item.textContent = placeholder;
-    node.append(item);
-  }
+  return rows.sort((a, b) => b.date.localeCompare(a.date));
 }
-
 function drawRecords(user) {
   if (!user) return;
+  const node = $('savedList');
   try {
-    const records = listRecords(user);
-    drawList($('savedList'), records.filter(row => row.saved).sort((a,b) => b.date.localeCompare(a.date)), '스크랩한 브리핑이 없습니다.');
+    const rows = savedRows(user);
+    node.replaceChildren();
+    for (const row of rows) {
+      const li = document.createElement('li');
+      li.className = 'saved-row';
+      const link = document.createElement('a');
+      const destination = new URL('briefings/', site);
+      destination.searchParams.set('date', row.date);
+      if (row.item) destination.hash = row.item;
+      link.href = destination;
+      const meta = document.createElement('small');
+      meta.textContent = shortDate(row.date) + ' 브리핑' + (row.genre ? ' · ' + row.genre : '');
+      const title = document.createElement('b');
+      title.textContent = row.title;
+      link.append(meta, title);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = '북마크 해제';
+      remove.addEventListener('click', () => {
+        try { toggleSaved(user, row.date, row.item, false); } catch { status.textContent = '북마크를 변경하지 못했습니다.'; }
+      });
+      li.append(link, remove);
+      node.append(li);
+    }
+    if (!rows.length) {
+      const li = document.createElement('li');
+      li.textContent = '북마크한 기사가 없습니다.';
+      node.append(li);
+    }
   } catch {
     status.textContent = '이 브라우저에서 기록을 불러오지 못했습니다.';
   }
@@ -86,7 +109,7 @@ subscribe(user => {
     if (pendingBookmark) {
       const date = pendingBookmark;
       pendingBookmark = null;
-      saveRecord(user, date, {saved:true});
+      toggleSaved(user, date, pendingItem, true);
       if (returnTo) {
         location.replace(returnTo);
         return;

@@ -151,6 +151,9 @@ a.cal-day,button.cal-day{color:var(--ink);font-weight:750;cursor:pointer}
 .search input{flex:1;appearance:none;-webkit-appearance:none;border:1.5px solid var(--ink);border-radius:99px;background:none;padding:9px 16px;min-height:44px}
 .search button{border:0;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:700;padding:0 18px;min-height:44px;cursor:pointer}
 .hero{background:var(--c);color:var(--on);margin:0 -18px;padding:8px 18px 26px;position:relative;overflow:hidden}
+.hero .herobar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hero .herobar .bookmark-icon{border-color:currentColor;color:inherit;opacity:.85}
+.hero .herobar .bookmark-icon[aria-pressed=true]{opacity:1}
 .hero .back{display:inline-flex;align-items:center;gap:6px;font-weight:700;text-decoration:none;min-height:44px;font-size:15px}
 .hero h1{margin:12px 0 14px}
 .hero p{margin:0;font-size:15.5px;line-height:1.7;max-width:34em}
@@ -585,7 +588,7 @@ function renderBody(parent, text) {
     if (line.startsWith('한 줄 답:')) {
       const answer = add(section, 'p', '');
       answer.className = 'short-answer';
-      add(answer, 'span', '한 줄 답').className = 'answer-label';
+      add(answer, 'span', '핵심 요약').className = 'answer-label';
       writeText(answer, line.slice('한 줄 답:'.length).trim());
       paragraph = null;
       continue;
@@ -631,7 +634,7 @@ const fullDate = d => `${+d.slice(0, 4)}년 ${+d.slice(5, 7)}월 ${+d.slice(8)}�
 const shortDate = d => `${+d.slice(5, 7)}월 ${+d.slice(8)}일`;
 const dayHref = d => B + '?date=' + d;
 const secHref = (d, k) => dayHref(d) + '#' + k;
-const bookmark = (parent, d) => import(UP + 'membership.js').then(({addBookmark}) => addBookmark(parent, d)).catch(() => {});
+const bookmark = (parent, d, key) => import(UP + 'membership.js?v=2').then(({addBookmark}) => addBookmark(parent, d, key)).catch(() => {});
 const link = (parent, href, text, cls) => { const a = add(parent, 'a', text || ''); a.href = href; if (cls) a.className = cls; return a; };
 const div = (parent, cls, text) => { const x = add(parent, 'div', text || ''); if (cls) x.className = cls; return x; };
 
@@ -742,8 +745,8 @@ function weekView(parent, entries, current) {
         const cell = add(body, 'button', ''); cell.type = 'button'; cell.className = 'cal-day';
         cell.setAttribute('aria-pressed', String(entry.date === picked));
         add(cell, 'span', String(+entry.date.slice(8))).className = 'n';
-        add(cell, 'small', `${entryStories(entry).length}개`).className = 'cnt';
-        cell.setAttribute('aria-label', `${+entry.date.slice(5, 7)}월 ${+entry.date.slice(8)}일 소식 ${entryStories(entry).length}개`);
+        add(cell, 'small', `${entryStories(entry).length}건`).className = 'cnt';
+        cell.setAttribute('aria-label', `${+entry.date.slice(5, 7)}월 ${+entry.date.slice(8)}일 기사 ${entryStories(entry).length}건`);
         cell.addEventListener('click', () => { picked = entry.date; draw(); showPick(); });
       }
     } else if (WEEK_MODE === 'cards') {
@@ -754,7 +757,7 @@ function weekView(parent, entries, current) {
         add(card, 'small', `${+entry.date.slice(5, 7)}월 ${WD(entry.date)}`);
         add(card, 'b', String(+entry.date.slice(8)));
         dotsFor(card, entry);
-        add(card, 'em', `소식 ${entryStories(entry).length}개`);
+        add(card, 'em', `기사 ${entryStories(entry).length}건`);
         card.addEventListener('click', () => { picked = entry.date; draw(); showPick(); });
       }
     } else {
@@ -854,7 +857,7 @@ function pastList(parent, entries, withBookmarks, onlyGenre, allTitles) {
       }
       add(line, 'b', item.title);
     }
-    if (items.length > shown.length) add(titles, 'em', `외 ${items.length - shown.length}개 소식`);
+    if (items.length > shown.length) add(titles, 'em', `외 ${items.length - shown.length}건`);
     if (withBookmarks) bookmark(li, entry.date);
   }
   return list;
@@ -890,13 +893,12 @@ function dayHome(d, issue, entries, latest) {
   const time = add(line, 'time', fullDate(d));
   time.dateTime = d;
   time.className = 'date';
-  bookmark(line, d);
   const deck = div(app, 'deck');
-  deck.setAttribute('aria-label', `${today ? '오늘' : '이날'}의 소식 ${items.length}개`);
+  deck.setAttribute('aria-label', `${today ? '오늘' : shortDate(d)}의 기사 ${items.length}건`);
   items.forEach((item, i) => { const card = storyCard(deck, d, item, false); if (items.length > 1) add(card, 'small', `${i + 1} / ${items.length}`).className = 'count'; });
   if (parts.ok && parts.pre) renderBody(div(app, 'pre reader-copy'), parts.pre);
   if (glossary.size) {
-    const head = add(app, 'h3', (today ? '오늘의' : '이날의') + ' 용어 ');
+    const head = add(app, 'h3', (today ? '오늘의' : shortDate(d)) + ' 핵심 용어 ');
     head.className = 'lbl';
     link(head, secHref(d, 'terms'), '전체 보기');
     const chips = div(app, 'chips');
@@ -913,7 +915,7 @@ function dayHome(d, issue, entries, latest) {
 function tabs(items, current) {
   const nav = add(app, 'nav', '');
   nav.className = 'tabs';
-  nav.setAttribute('aria-label', '브리핑 나누기');
+  nav.setAttribute('aria-label', '분야별 기사');
   for (const item of [...items.filter(item => item.text), {key: 'terms', genre: ''}]) {
     const a = link(nav, '#' + item.key, item.key === 'terms' ? '용어' : item.genre);
     if (item.genre) paint(a, item.genre);
@@ -923,10 +925,12 @@ function tabs(items, current) {
     }
   }
 }
-function hero(d, latest, chip, title, text) {
+function hero(d, latest, chip, title, text, key) {
   const top = div(app, 'hero');
-  link(top, '#', d === latest ? '← 오늘' : `← ${shortDate(d)} 브리핑`, 'back');
-  if (chip) { add(top, 'br', ''); add(top, 'span', chip).className = 'chip'; }
+  const bar = div(top, 'herobar');
+  link(bar, '#', d === latest ? '← 오늘 브리핑' : `← ${shortDate(d)} 브리핑`, 'back');
+  if (key) bookmark(bar, d, key);
+  if (chip) add(top, 'span', chip).className = 'chip';
   add(top, 'h1', title);
   if (text) add(top, 'p', text);
 }
@@ -936,12 +940,12 @@ function relatedBlock(d, key, issue, entries) {
   const items = refs.map(r => { const e = entries.find(x => x.date === r.date); const it = e && entryStories(e).find(x => x.key === r.key); return it ? {...r, it} : null; }).filter(Boolean);
   if (!items.length) return;
   const box = div(app, 'related');
-  add(box, 'h4', '관련 이야기');
+  add(box, 'h4', '관련 기사');
   for (const r of items) {
     const a = link(box, `${B}?date=${r.date}#${r.key}`, '', 'rel');
     gchip(a, r.it.genre);
     const t = div(a, '');
-    add(t, 'small', `${r.prev ? '이전 이야기' : '이어진 이야기'} · ${shortDate(r.date)} 브리핑`);
+    add(t, 'small', `${r.prev ? '이전 기사' : '후속 기사'} · ${shortDate(r.date)} 브리핑`);
     add(t, 'b', r.it.title);
     add(a, 'span', '→').className = 'arr';
   }
@@ -959,14 +963,14 @@ function story(d, issue, entries, latest, key) {
   const index = readable.findIndex(item => item.key === key);
   const item = readable[index];
   setColor(key, item.genre);
-  hero(d, latest, item.genre, item.title, item.summary);
+  hero(d, latest, item.genre, item.title, item.summary, item.key);
   tabs(items, key);
   renderBody(div(app, 'body reader-copy'), item.text);
   relatedBlock(d, key, issue, entries);
   const nextItem = readable[index + 1];
   const next = link(app, '#' + (nextItem ? nextItem.key : 'terms'), '', nextItem ? 'next' : 'next to-terms');
   if (nextItem) paint(next, nextItem.genre);
-  add(next, 'small', nextItem ? nextItem.genre + ' 이어 읽기 →' : '용어 이어 보기 →');
+  add(next, 'small', nextItem ? '다음 기사 · ' + nextItem.genre + ' →' : '핵심 용어 보기 →');
   add(next, 'b', nextItem ? nextItem.title : `이 브리핑의 핵심 용어 ${glossary.size}개`);
 }
 function orderedTerms(items) {
@@ -1043,7 +1047,7 @@ try {
       }
     }
     if (!searchTerms.length && entries.length) calendar(app, entries, null);
-    else pastList(app, matches, true);
+    else pastList(app, matches, false);
     if (skipped) status.textContent = '일부 브리핑을 불러오지 못했습니다.';
     else if (matches.length) status.remove();
     else status.textContent = query ? '검색 결과가 없습니다.' : '공개된 브리핑이 아직 없습니다.';
