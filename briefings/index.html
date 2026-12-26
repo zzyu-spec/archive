@@ -1005,7 +1005,7 @@ try {
     if (!validDate(date)) throw new Error('날짜 형식');
     const issue = await read(B + date + '.json', {cache:'no-cache'});
     loadGlossary(issue);
-    document.title = date === latest ? '척척' : shortDate(date) + ' 브리핑 · 척척';
+    document.title = '척척';
     const render = scroll => {
       hideTerm();
       app.textContent = '';
